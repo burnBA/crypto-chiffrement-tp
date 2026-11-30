@@ -1,0 +1,8 @@
+Inventaire jarvis avant bloc 0 (30/11/2026)
+- Proxmox nœud "jarvis", VM 400 gns3-lab (stopped), 420 srv-hyp-01 (stopped), CT 300 dns (running), CT 410/411 (stopped)
+- RAM : 15 Gi total, 11 Gi libres / 12 Gi disponibles
+- Stockage : local 87 Go libres, local-lvm 329 Go libres
+- Bridges existants : vmbr0 (LAN 192.168.1.42/24), vmbr1, vmbr11-14 (TP ENSA, intouchés)
+- Pas de changement réseau en attente (pas de /etc/network/interfaces.new)
+- Images : noble-server-cloudimg-amd64.img, debian-13-standard_13.6-1_amd64.tar.zst
+- net.ipv4.ip_forward = 0 (le Proxmox ne route pas entre LAN et lab)

@@ -1,0 +1,10 @@
+info: executing /usr/bin/dpkg -l ifupdown2
+UPID:jarvis:002468F3:134FA68B:6B0D7D5A:srvreload:networking:root@pam:
+vmbr2            UNKNOWN        10.10.10.254/24 fe80::18f6:72ff:fe59:6726/64 
+auto vmbr2
+iface vmbr2 inet static
+	address 10.10.10.254/24
+	bridge-ports none
+	bridge-stp off
+	bridge-fd 0
+#Lab crypto 10.10.10.0/24 isole

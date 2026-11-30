@@ -1,0 +1,9 @@
+# secrets
+*.env
+.env*
+hackmd.token
+# fichiers lourds / temporaires
+*.iso
+*.qcow2
+*.7z
+__pycache__/
