@@ -16,7 +16,7 @@ cap_start() {  # $1=TPxx  $2=Sujet
   mkdir -p "$TP_OUT/pcap/$tp"
   PCAP="$TP_OUT/pcap/$tp/${tp}_${sujet}_${DATE_TP}.pcapng"
   rm -f "$PCAP"
-  nohup dumpcap -q -i "$IFACE" -w "$PCAP" >/dev/null 2>&1 &
+  nohup dumpcap -q -i "$IFACE" -f "${CAPFILTER:-not (host 10.10.10.254 and tcp port 22)}" -w "$PCAP" >/dev/null 2>&1 &
   echo $! > "$TP_OUT/.dumpcap.pid"
   echo "$PCAP" > "$TP_OUT/.pcap.cur"
   sleep 2
