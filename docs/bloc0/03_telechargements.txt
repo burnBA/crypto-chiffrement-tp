@@ -1,0 +1,16 @@
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+7zip ok
+total 1240596
+drwxr-xr-x 2 root root      4096 Nov 30 14:52 .
+drwxr-xr-x 4 root root      4096 Oct 24 02:50 ..
+-rw-r--r-- 1 root root 621284352 Oct 17 15:17 noble-server-cloudimg-amd64.img
+-rw-r--r-- 1 root root 649068544 Nov 26 03:35 vyos-2026.11.26-0016-rolling-generic-amd64.iso
+kali en cours
