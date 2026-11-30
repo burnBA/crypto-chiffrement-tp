@@ -22,13 +22,6 @@ sudo ln -sf "$REPO/scripts/capture.sh" /usr/local/bin/capture.sh
 sudo ln -sf "$REPO/scripts/hackmd-push.py" /usr/local/bin/hackmd-push.py
 grep -q 'TP_REPO=' "$HOME/.zshrc" 2>/dev/null || echo "export TP_REPO=$REPO" >> "$HOME/.zshrc"
 
-echo "[4/4] Token HackMD (rien ne s'affiche pendant la saisie, Entrée vide = passer)"
-mkdir -p "$HOME/.config/hackmd" && chmod 700 "$HOME/.config/hackmd"
-read -rs -p "Token HackMD : " T; echo
-if [[ -n "$T" ]]; then
-  ( umask 077; printf 'export HACKMD_TOKEN=%q\n' "$T" > "$HOME/.config/hackmd/env" )
-  grep -q 'hackmd/env' "$HOME/.zshrc" || echo '[ -f ~/.config/hackmd/env ] && source ~/.config/hackmd/env' >> "$HOME/.zshrc"
-  echo "Token enregistré dans ~/.config/hackmd/env (chmod 600)"
-fi
-unset T
+echo "[4/4] Token HackMD"
+bash "$REPO/scripts/hackmd-token.sh"
 echo "Terminé. Ouvre un nouveau terminal pour charger les variables."
