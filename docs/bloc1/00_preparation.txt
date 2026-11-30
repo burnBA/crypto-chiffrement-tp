@@ -1,0 +1,14 @@
+== A nginx
+<h1>srv-app.lab.local</h1>
+active
+== B VyOS
+10.10.10.10
+10 mail.lab.local.
+== D ecran
+/lock/embedded-keyboard/command  onboard -e
+/lock/embedded-keyboard/enabled  true
+/lock-enabled                    false
+/saver-enabled                   false
+== C sudo
+sudo-attend-mdp
+sudo: a password is required
