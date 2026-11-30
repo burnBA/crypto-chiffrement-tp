@@ -4,6 +4,7 @@
 #   cap_start TP02 ARP_Requete_Reponse   -> démarre dumpcap sur eth0
 #   cap_stop                             -> arrête et affiche le chemin du pcapng
 #   shot TP02 "arp" 3 "requete arp broadcast"   -> ouvre Wireshark (filtre, paquet n°3) et fait la capture d'écran
+#   SHOT_KEYS="ctrl+Right" shot ...      -> envoie des touches à Wireshark avant la capture
 # Les sorties vont dans ~/tp-out (pcap/ et captures/), hors du dépôt, puis sont rapatriées sur le PC.
 export TP_OUT="${TP_OUT:-$HOME/tp-out}"
 export DISPLAY="${DISPLAY:-:0}" XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
@@ -34,7 +35,7 @@ cap_stop() {
 
 shot() {  # $1=TPxx $2=filtre d'affichage $3=n° de paquet à sélectionner (0=aucun) $4=description
   local tp="$1" filtre="$2" num="${3:-0}" desc="$4"
-  local pcap; pcap="$(ls -t "$TP_OUT"/pcap/"$tp"/*.pcapng | head -1)"
+  local pcap; pcap="$(ls -t "$TP_OUT"/pcap/"$tp"/*"${SHOT_PCAP:-}"*.pcapng | head -1)"  # SHOT_PCAP=motif pour choisir le fichier
   local args=(-r "$pcap")
   [[ -n "$filtre" ]] && args+=(-Y "$filtre")
   [[ "$num" != 0 ]] && args+=(-g "$num")
@@ -44,6 +45,20 @@ shot() {  # $1=TPxx $2=filtre d'affichage $3=n° de paquet à sélectionner (0=a
   local w; w="$(xdotool search --onlyvisible --class wireshark 2>/dev/null | tail -1)"
   [[ -n "$w" ]] && xdotool windowactivate "$w" windowmove "$w" 0 0 windowsize "$w" 100% 100% 2>/dev/null || true
   sleep 1
+  # SHOT_KEYS : actions envoyées à Wireshark avant la capture, séparées par des espaces :
+  #   touche xdotool ("ctrl+alt+shift+h" = Follow HTTP Stream, "shift+Right" = déplier le sous-arbre)
+  #   ou click:X,Y (clic gauche aux coordonnées écran, fenêtre maximisée en 1280x800)
+  if [[ -n "${SHOT_KEYS:-}" && -n "$w" ]]; then
+    echo "$SHOT_KEYS" | tr ' ' '\n' | while read -r k; do
+      case "$k" in
+        click:*) local xy="${k#click:}"; xdotool mousemove "${xy%,*}" "${xy#*,}" click 1 ;;
+        *) xdotool key --window "$w" "$k" ;;
+      esac
+      sleep 1
+    done
+    xdotool mousemove 1270 790
+    sleep "${SHOT_WAIT:-1}"
+  fi
   capture.sh tp "${tp#TP}" >/dev/null
   NO_NOTIFY=1 TP_REPO="$TP_OUT" capture.sh "$desc"
   pkill -x wireshark 2>/dev/null || true
