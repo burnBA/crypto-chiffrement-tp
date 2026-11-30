@@ -12,7 +12,7 @@ Images : l'API HackMD v1 n'expose pas d'upload d'image. Les liens locaux du rapp
 (captures/TP14/xxx.png) sont donc réécrits vers l'URL brute GitHub du dépôt
 (variable IMG_BASE_URL, défaut : raw.githubusercontent.com/burnBA/crypto-chiffrement-tp/main).
 Il faut donc faire un `git push` des captures avant `hackmd-push.py push`.
-La correspondance TP -> id de note est gardée dans .hackmd-notes.json.
+La correspondance TP -> id de note est gardée dans ~/.config/hackmd/notes.json.
 """
 import json
 import os
@@ -28,7 +28,7 @@ IMG_BASE = os.environ.get(
     "IMG_BASE_URL",
     "https://raw.githubusercontent.com/burnBA/crypto-chiffrement-tp/main",
 ).rstrip("/")
-MAP_FILE = REPO / ".hackmd-notes.json"
+MAP_FILE = Path.home() / ".config" / "hackmd" / "notes.json"
 
 
 def api(method, path, body=None):

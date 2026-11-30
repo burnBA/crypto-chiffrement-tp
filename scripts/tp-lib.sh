@@ -45,6 +45,6 @@ shot() {  # $1=TPxx $2=filtre d'affichage $3=n° de paquet à sélectionner (0=a
   [[ -n "$w" ]] && xdotool windowactivate "$w" windowmove "$w" 0 0 windowsize "$w" 100% 100% 2>/dev/null || true
   sleep 1
   capture.sh tp "${tp#TP}" >/dev/null
-  TP_REPO="$TP_OUT" capture.sh "$desc"
+  NO_NOTIFY=1 TP_REPO="$TP_OUT" capture.sh "$desc"
   pkill -x wireshark 2>/dev/null || true
 }

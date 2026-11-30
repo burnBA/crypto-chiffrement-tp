@@ -62,4 +62,4 @@ else
 fi
 
 echo "$FILE"
-command -v notify-send >/dev/null && notify-send "Capture $TP" "$(basename "$FILE")" || true
+[[ -z "${NO_NOTIFY:-}" ]] && command -v notify-send >/dev/null && notify-send "Capture $TP" "$(basename "$FILE")" || true
