@@ -41,7 +41,8 @@ shot() {  # $1=TPxx $2=filtre d'affichage $3=n° de paquet à sélectionner (0=a
   pkill -x wireshark 2>/dev/null; sleep 1
   nohup wireshark "${args[@]}" >/dev/null 2>&1 &
   sleep 7
-  command -v wmctrl >/dev/null && { wmctrl -x -r wireshark -b add,maximized_vert,maximized_horz; wmctrl -x -a wireshark; } 2>/dev/null || true
+  local w; w="$(xdotool search --onlyvisible --class wireshark 2>/dev/null | tail -1)"
+  [[ -n "$w" ]] && xdotool windowactivate "$w" windowmove "$w" 0 0 windowsize "$w" 100% 100% 2>/dev/null || true
   sleep 1
   capture.sh tp "${tp#TP}" >/dev/null
   TP_REPO="$TP_OUT" capture.sh "$desc"
