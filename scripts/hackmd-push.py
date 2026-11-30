@@ -28,6 +28,9 @@ IMG_BASE = os.environ.get(
     "IMG_BASE_URL",
     "https://raw.githubusercontent.com/burnBA/crypto-chiffrement-tp/main",
 ).rstrip("/")
+BLOB_BASE = os.environ.get(
+    "BLOB_BASE_URL", "https://github.com/burnBA/crypto-chiffrement-tp/blob/main"
+).rstrip("/")
 MAP_FILE = Path.home() / ".config" / "hackmd" / "notes.json"
 
 
@@ -53,9 +56,15 @@ def load_map():
 
 def rewrite_images(md):
     # ![alt](captures/TP14/x.png) ou ](../captures/...) -> URL brute GitHub
-    return re.sub(
+    md = re.sub(
         r"(!\[[^\]]*\]\()(?:\.\./|\./)?(captures/[^)\s]+)\)",
         lambda m: f"{m.group(1)}{IMG_BASE}/{m.group(2)})",
+        md,
+    )
+    # autres liens relatifs du dépôt (pcap, configs, scripts) -> page GitHub
+    return re.sub(
+        r"(\]\()(?:\.\./|\./)((?:pcap|configs|scripts|docs|rapports)/[^)\s]+)\)",
+        lambda m: f"{m.group(1)}{BLOB_BASE}/{m.group(2)})",
         md,
     )
 
