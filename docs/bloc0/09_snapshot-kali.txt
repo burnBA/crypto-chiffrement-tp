@@ -1,0 +1,6 @@
+freeze guest filesystem
+snapshotting 'drive-scsi0' (local-lvm:vm-501-disk-0)
+  Logical volume "snap_vm-501-disk-0_base-propre" created.
+thaw guest filesystem
+`-> base-propre                 2026-11-30 15:38:40     Kali 2026.3 + kali-setup.sh, IP 10.10.10.100, token HackMD, TZ Zurich - 30/11/2026
+ `-> current                                            You are here!
