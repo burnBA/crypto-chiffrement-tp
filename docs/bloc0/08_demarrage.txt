@@ -1,0 +1,60 @@
+generating cloud-init ISO
+eth0@if40        UP             10.10.10.20/24 fe80::be24:11ff:fe0e:4eb/64 
+PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
+64 bytes from 1.1.1.1: icmp_seq=1 ttl=56 time=4.10 ms
+64 bytes from 1.1.1.1: icmp_seq=2 ttl=56 time=4.29 ms
+
+--- 1.1.1.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 4.099/4.194/4.289/0.095 ms
+2a04:4e42:8d::644 debian.map.fastlydns.net deb.debian.org
+PING 192.168.1.42 (192.168.1.42) 56(84) bytes of data.
+
+--- 192.168.1.42 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+PING 10.10.10.10 (10.10.10.10) 56(84) bytes of data.
+64 bytes from 10.10.10.10: icmp_seq=1 ttl=64 time=0.266 ms
+
+--- 10.10.10.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.266/0.266/0.266/0.000 ms
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       7.5Gi       6.8Gi        42Mi       1.1Gi       7.5Gi
+Swap:          8.0Gi       420Mi       7.6Gi
+Warning: Permanently added '10.10.10.10' (ED25519) to the list of known hosts.
+srv-app
+status: done
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             10.10.10.10/24 fe80::be24:11ff:fe02:bfe8/64 
+/dev/sda1        23G  2.2G   21G  10% /
+rtt min/avg/max/mdev = 3.959/3.959/3.959/0.000 ms
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart getty@tty1.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+ systemctl restart unattended-upgrades.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+agent ok

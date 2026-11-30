@@ -1,0 +1,18 @@
+total 16248908
+drwxr-xr-x 2 root root        4096 Nov 30 15:09 .
+drwx------ 6 root root        4096 Nov 30 15:09 ..
+-rw-r--r-- 1 root root 16638869504 Oct  9 19:59 kali-linux-2026.3-qemu-amd64.qcow2
+image: /root/kali/kali-linux-2026.3-qemu-amd64.qcow2
+file format: qcow2
+virtual size: 80.1 GiB (86000000000 bytes)
+disk size: 15.5 GiB
+  Rounding up size to full physical extent 80.09 GiB
+  Logical volume "vm-501-disk-0" created.
+  Logical volume pve/vm-501-disk-0 changed.
+scsi0: successfully created disk 'local-lvm:vm-501-disk-0,size=83984375K'
+boot: order=scsi0
+cores: 4
+memory: 4096
+net0: virtio=BC:24:11:4D:3B:2C,bridge=vmbr2
+scsi0: local-lvm:vm-501-disk-0,size=83984375K
+local-lvm     lvmthin     active       364797952        55193930       309604021   15.13%

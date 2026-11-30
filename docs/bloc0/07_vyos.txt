@@ -1,0 +1,17 @@
+eth0             UP             192.168.1.73/24 fe80::be24:11ff:fe74:2baf/64 
+default nhid 12 via 192.168.1.1 dev eth0 proto static metric 20 
+10.10.10.0/24 dev eth1 proto kernel scope link src 10.10.10.1 
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.73 
+PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
+64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=3.27 ms
+64 bytes from 1.1.1.1: icmp_seq=2 ttl=57 time=3.59 ms
+
+--- 1.1.1.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 3.267/3.430/3.593/0.163 ms
+PING debian.map.fastlydns.net (146.75.118.132) 56(84) bytes of data.
+64 bytes from 146.75.118.132 (146.75.118.132): icmp_seq=1 ttl=57 time=11.0 ms
+
+--- debian.map.fastlydns.net ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 10.979/10.979/10.979/0.000 ms

@@ -18,3 +18,7 @@ tags: tp-crypto
 vmgenid: 2a9f7495-1ffd-489a-9c87-e9821d37c345
 status: running
 -rw-r--r-- 1 root root 783024128 Nov 30 14:53 /root/kali-2026.3-qemu.7z
+status: stopped
+update VM 504: -boot order=scsi0 -ide2 none,media=cdrom
+status: running
+-rw-r--r-- 1 root root 3900428588 Oct  9 20:05 /root/kali-2026.3-qemu.7z

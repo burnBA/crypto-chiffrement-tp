@@ -1,6 +1,8 @@
-# rtr-lab (VM 504) : passerelle 10.10.10.1, NAT vers le LAN, pare-feu
-# A coller dans une session SSH : ssh -J jarvis vyos@10.10.10.1
-# commit-confirm 5 : si la session est coupée, VyOS annule tout seul au bout de 5 min.
+#!/bin/vbash
+# rtr-lab (VM 504) : passerelle 10.10.10.1, NAT vers le LAN, pare-feu, relais DNS.
+# Applique en script (un long collage interactif se melange dans le terminal VyOS).
+# Usage : ssh -J jarvis vyos@10.10.10.1 'vbash -s' < rtr-lab.sh
+source /opt/vyatta/etc/functions/script-template
 configure
 set system host-name rtr-lab
 set system time-zone Europe/Zurich
@@ -43,4 +45,6 @@ set firewall ipv4 input filter rule 20 source port 67
 set firewall ipv4 input filter rule 20 destination port 68
 set firewall ipv4 input filter rule 30 action accept
 set firewall ipv4 input filter rule 30 inbound-interface name lo
-commit-confirm 5
+commit
+save
+exit
