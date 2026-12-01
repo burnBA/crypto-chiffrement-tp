@@ -21,5 +21,9 @@ Réseau isolé `10.10.10.0/24` sur le bridge `vmbr2` (sans uplink), passerelle/p
 - `scripts/tp-lib.sh` : fonctions communes sur Kali (`cap_start`/`cap_stop`, `shot` = capture d'écran Wireshark avec filtre)
 - `scripts/bloc2-trafic.sh` : génère et capture le trafic des TP8 à TP11 (HTTP, FTP/SFTP, Telnet/SSH, SMTP/POP3/IMAP)
 - `configs/srv-app/bloc2-setup.sh` : services en clair du bloc 2 sur srv-app (Flask, vsftpd, telnetd, Postfix, Dovecot)
+- `configs/srv-app/bloc3-setup.sh` : PKI du lab (CA + certificat `srv.lab.local`) et Nginx HTTPS (443, 8443 RSA, 9443 ECDHE)
+- `configs/srv-app/bloc3-ipsec.sh` + `configs/vyos/bloc3-ipsec.sh` : VPN IPsec IKEv2 site à site srv-app ↔ rtr-lab (TP16)
+- `configs/wireguard/wg-setup.sh` : tunnel WireGuard srv-app ↔ Kali (TP17), clés privées générées sur place
+- `scripts/bloc3-trafic.sh`, `scripts/bloc3-shots.sh`, `scripts/bloc3-ipsec-capture.sh` : trafic, captures pcap et captures d'écran des TP12 à TP17
 - `docs/bloc0/` : journal du montage du lab
 - `captures/`, `rapports/`, `pcap/` : livrables par TP (`TPxx_Sujet_Date.pcapng`)

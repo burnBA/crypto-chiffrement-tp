@@ -5,6 +5,7 @@
 #   cap_stop                             -> arrête et affiche le chemin du pcapng
 #   shot TP02 "arp" 3 "requete arp broadcast"   -> ouvre Wireshark (filtre, paquet n°3) et fait la capture d'écran
 #   SHOT_KEYS="ctrl+Right" shot ...      -> envoie des touches à Wireshark avant la capture
+#   SHOT_OPTS="-o tls.keylog_file:..." shot ...  -> options Wireshark en plus (clés de déchiffrement...)
 # Les sorties vont dans ~/tp-out (pcap/ et captures/), hors du dépôt, puis sont rapatriées sur le PC.
 export TP_OUT="${TP_OUT:-$HOME/tp-out}"
 export DISPLAY="${DISPLAY:-:0}" XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
@@ -39,6 +40,8 @@ shot() {  # $1=TPxx $2=filtre d'affichage $3=n° de paquet à sélectionner (0=a
   local args=(-r "$pcap")
   [[ -n "$filtre" ]] && args+=(-Y "$filtre")
   [[ "$num" != 0 ]] && args+=(-g "$num")
+  # SHOT_OPTS : options Wireshark en plus, ex. "-o tls.keylog_file:/chemin -d tcp.port==8443,tls"
+  [[ -n "${SHOT_OPTS:-}" ]] && eval "args+=($SHOT_OPTS)"
   pkill -x wireshark 2>/dev/null; sleep 1
   nohup wireshark "${args[@]}" >/dev/null 2>&1 &
   sleep 7
@@ -48,10 +51,13 @@ shot() {  # $1=TPxx $2=filtre d'affichage $3=n° de paquet à sélectionner (0=a
   # SHOT_KEYS : actions envoyées à Wireshark avant la capture, séparées par des espaces :
   #   touche xdotool ("ctrl+alt+shift+h" = Follow HTTP Stream, "shift+Right" = déplier le sous-arbre)
   #   ou click:X,Y (clic gauche aux coordonnées écran, fenêtre maximisée en 1280x800)
+  #   ou drag:X1,Y1,X2,Y2 (glisser, pour agrandir le panneau des détails)
   if [[ -n "${SHOT_KEYS:-}" && -n "$w" ]]; then
     echo "$SHOT_KEYS" | tr ' ' '\n' | while read -r k; do
       case "$k" in
         click:*) local xy="${k#click:}"; xdotool mousemove "${xy%,*}" "${xy#*,}" click 1 ;;
+        drag:*) local c; IFS=, read -ra c <<< "${k#drag:}"   # drag:X1,Y1,X2,Y2 (ex. séparateur de panneaux)
+                xdotool mousemove "${c[0]}" "${c[1]}" mousedown 1 mousemove "${c[2]}" "${c[3]}" mouseup 1 ;;
         *) xdotool key --window "$w" "$k" ;;
       esac
       sleep 1
