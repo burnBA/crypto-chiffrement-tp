@@ -26,4 +26,6 @@ Réseau isolé `10.10.10.0/24` sur le bridge `vmbr2` (sans uplink), passerelle/p
 - `configs/wireguard/wg-setup.sh` : tunnel WireGuard srv-app ↔ Kali (TP17), clés privées générées sur place
 - `scripts/bloc3-trafic.sh`, `scripts/bloc3-shots.sh`, `scripts/bloc3-ipsec-capture.sh` : trafic, captures pcap et captures d'écran des TP12 à TP17
 - `docs/bloc0/` : journal du montage du lab
+- `configs/wifi/` : banc Wi-Fi 100 % logiciel du bloc 4 (`mac80211_hwsim`), AP `hostapd` WPA2 puis WPA3-SAE, client `wpa_supplicant`
+- `scripts/bloc4-wifi.sh` : scénarios TP18 (handshake WPA2), TP19 (craquage + déchiffrement), TP20 (WPA3-SAE) ; `scripts/bloc4-shots.sh` : captures d'écran Wireshark
 - `captures/`, `rapports/`, `pcap/` : livrables par TP (`TPxx_Sujet_Date.pcapng`)
