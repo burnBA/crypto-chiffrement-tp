@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="760" height="300" fill="#ffffff"/>
+  <text x="380" y="30" font-size="19" font-weight="bold" text-anchor="middle" fill="#1a1a1a">Taille des signatures : classique vs post-quantique</text>
+  <text x="380" y="50" font-size="12" text-anchor="middle" fill="#777">largeur proportionnelle aux octets — mesures réelles OpenSSL 3.6.3</text>
+  <!-- Ed25519 64 -->
+  <text x="150" y="98" font-size="14" text-anchor="end" fill="#333">Ed25519</text>
+  <rect x="160" y="84" width="13" height="22" fill="#34a853"/>
+  <text x="180" y="100" font-size="13" fill="#333">64 o</text>
+  <!-- RSA-3072 384 -->
+  <text x="150" y="148" font-size="14" text-anchor="end" fill="#333">RSA-3072</text>
+  <rect x="160" y="134" width="77" height="22" fill="#4285f4"/>
+  <text x="244" y="150" font-size="13" fill="#333">384 o</text>
+  <!-- ML-DSA-65 3309 -->
+  <text x="150" y="198" font-size="14" text-anchor="end" fill="#333">ML-DSA-65</text>
+  <rect x="160" y="184" width="560" height="22" fill="#d93025"/>
+  <text x="160" y="232" font-size="13" fill="#c5221f" font-weight="bold">3309 o  (≈ 52× Ed25519, ≈ 8,6× RSA-3072)</text>
+  <text x="380" y="272" font-size="13" text-anchor="middle" fill="#333">Résistance au quantique au prix de clés et signatures bien plus volumineuses.</text>
+  <text x="380" y="290" font-size="12" text-anchor="middle" fill="#777">ML-KEM-768 : clé publique 1206 o, chiffré 1088 o (contre 32 o pour X25519).</text>
+</svg>

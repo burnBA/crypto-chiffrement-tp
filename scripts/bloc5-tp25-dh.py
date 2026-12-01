@@ -1,0 +1,25 @@
+p, g = 23, 5
+a, b = 6, 15           # secrets d'Alice et Bob
+print("=== Parametres publics ===")
+print(f"p = {p}   g = {g}")
+print("\n=== Echange normal ===")
+A = pow(g, a, p); B = pow(g, b, p)
+print(f"Alice : a={a} secret  ->  A = {g}^{a} mod {p} = {A}  (envoye a Bob)")
+print(f"Bob   : b={b} secret  ->  B = {g}^{b} mod {p} = {B}  (envoye a Alice)")
+sA = pow(B, a, p); sB = pow(A, b, p)
+print(f"Alice calcule : B^a mod p = {B}^{a} mod {p} = {sA}")
+print(f"Bob   calcule : A^b mod p = {A}^{b} mod {p} = {sB}")
+print(f"=> secret partage commun = {sA} (identique : {sA==sB})")
+
+print("\n=== Attaque de l'intermediaire (Mallory) ===")
+m = 10                 # secret de Mallory
+M = pow(g, m, p)
+print(f"Mallory intercepte A et B, choisit m={m} -> M = {M}")
+print("Mallory se fait passer pour Bob aupres d'Alice, et pour Alice aupres de Bob.")
+s_AM = pow(A, m, p); s_MA = pow(M, a, p)
+s_BM = pow(B, m, p); s_MB = pow(M, b, p)
+print(f"Cote Alice : secret Alice<->Mallory = {s_MA} (Alice: M^a) = {s_AM} (Mallory: A^m)")
+print(f"Cote Bob   : secret Bob<->Mallory   = {s_MB} (Bob:   M^b) = {s_BM} (Mallory: B^m)")
+print(f"=> Alice croit partager {s_MA} avec Bob, Bob croit partager {s_MB} avec Alice.")
+print(f"   Mallory connait les DEUX secrets ({s_MA} et {s_MB}) : il dechiffre, lit, re-chiffre.")
+print("   Alice et Bob ne detectent rien : DH seul n'authentifie pas les cles publiques.")

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="900" height="420" fill="#ffffff"/>
+  <text x="450" y="34" font-size="22" font-weight="bold" text-anchor="middle" fill="#1a1a1a">Attaque de l'intermédiaire sur Diffie-Hellman (p=23, g=5)</text>
+  <text x="450" y="58" font-size="14" text-anchor="middle" fill="#666">DH ne vérifie pas QUI envoie la clé publique : Mallory s'intercale sans être détecté</text>
+
+  <!-- Alice -->
+  <rect x="40" y="110" width="180" height="90" rx="10" fill="#e8f0fe" stroke="#4285f4" stroke-width="2"/>
+  <text x="130" y="140" font-size="18" font-weight="bold" text-anchor="middle" fill="#1a73e8">ALICE</text>
+  <text x="130" y="165" font-size="13" text-anchor="middle" fill="#333">a = 6 (secret)</text>
+  <text x="130" y="185" font-size="13" text-anchor="middle" fill="#333">A = 5^6 mod 23 = 8</text>
+
+  <!-- Mallory -->
+  <rect x="360" y="100" width="180" height="110" rx="10" fill="#fdecea" stroke="#d93025" stroke-width="2.5"/>
+  <text x="450" y="128" font-size="18" font-weight="bold" text-anchor="middle" fill="#c5221f">MALLORY</text>
+  <text x="450" y="150" font-size="13" text-anchor="middle" fill="#333">m = 10</text>
+  <text x="450" y="168" font-size="13" text-anchor="middle" fill="#333">M = 5^10 mod 23 = 9</text>
+  <text x="450" y="192" font-size="12" text-anchor="middle" fill="#c5221f" font-weight="bold">voit tout en clair</text>
+
+  <!-- Bob -->
+  <rect x="680" y="110" width="180" height="90" rx="10" fill="#e6f4ea" stroke="#34a853" stroke-width="2"/>
+  <text x="770" y="140" font-size="18" font-weight="bold" text-anchor="middle" fill="#188038">BOB</text>
+  <text x="770" y="165" font-size="13" text-anchor="middle" fill="#333">b = 15 (secret)</text>
+  <text x="770" y="185" font-size="13" text-anchor="middle" fill="#333">B = 5^15 mod 23 = 19</text>
+
+  <!-- arrows Alice<->Mallory -->
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#555"/></marker>
+  </defs>
+  <line x1="222" y1="140" x2="356" y2="140" stroke="#555" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="289" y="132" font-size="12" text-anchor="middle" fill="#333">A = 8  →</text>
+  <line x1="356" y1="172" x2="222" y2="172" stroke="#555" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="289" y="190" font-size="12" text-anchor="middle" fill="#c5221f">←  M = 9 (prétend être Bob)</text>
+
+  <!-- arrows Mallory<->Bob -->
+  <line x1="542" y1="140" x2="678" y2="140" stroke="#555" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="610" y="132" font-size="12" text-anchor="middle" fill="#c5221f">M = 9 (prétend être Alice)  →</text>
+  <line x1="678" y1="172" x2="542" y2="172" stroke="#555" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="610" y="190" font-size="12" text-anchor="middle" fill="#333">←  B = 19</text>
+
+  <!-- secrets -->
+  <rect x="150" y="250" width="260" height="60" rx="8" fill="#fff3cd" stroke="#e0a800" stroke-width="1.5"/>
+  <text x="280" y="275" font-size="13" text-anchor="middle" fill="#7a5c00">Secret Alice ↔ Mallory</text>
+  <text x="280" y="298" font-size="16" font-weight="bold" text-anchor="middle" fill="#7a5c00">M^a = 9^6 mod 23 = 3</text>
+
+  <rect x="490" y="250" width="260" height="60" rx="8" fill="#fff3cd" stroke="#e0a800" stroke-width="1.5"/>
+  <text x="620" y="275" font-size="13" text-anchor="middle" fill="#7a5c00">Secret Bob ↔ Mallory</text>
+  <text x="620" y="298" font-size="16" font-weight="bold" text-anchor="middle" fill="#7a5c00">M^b = 9^15 mod 23 = 6</text>
+
+  <text x="450" y="345" font-size="14" text-anchor="middle" fill="#1a1a1a">Alice croit partager <tspan font-weight="bold">3</tspan> « avec Bob » ; Bob croit partager <tspan font-weight="bold">6</tspan> « avec Alice ».</text>
+  <text x="450" y="368" font-size="14" text-anchor="middle" fill="#c5221f" font-weight="bold">Mallory connaît les deux : il déchiffre, lit et re-chiffre à la volée.</text>
+  <text x="450" y="398" font-size="13" text-anchor="middle" fill="#188038">Parade : authentifier A et B par une signature (Ed25519/RSA) → Mallory ne peut plus substituer les clés.</text>
+</svg>
