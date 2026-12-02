@@ -29,4 +29,5 @@ Réseau isolé `10.10.10.0/24` sur le bridge `vmbr2` (sans uplink), passerelle/p
 - `configs/wifi/` : banc Wi-Fi 100 % logiciel du bloc 4 (`mac80211_hwsim`), AP `hostapd` WPA2 puis WPA3-SAE, client `wpa_supplicant`
 - `scripts/bloc4-wifi.sh` : scénarios TP18 (handshake WPA2), TP19 (craquage + déchiffrement), TP20 (WPA3-SAE) ; `scripts/bloc4-shots.sh` : captures d'écran Wireshark
 - `scripts/bloc5-*` : TP21 à TP30 en ligne de commande (OpenSSL 3.6, GnuPG, Python) — hachage et collision MD5, craquage hashcat vs Argon2id, AES ECB/CBC/GCM (motif ECB), RSA/ECC, Diffie-Hellman + MITM, PGP, PKI avec révocation/CRL, LUKS, cryptanalyse (Fermat), post-quantique ML-KEM/ML-DSA
+- `scripts/bloc6-tp31-*` + `configs/srv-app/bloc6-tp31-setup.sh`, `tp31-api.py` : projet final TP31, messagerie Nginx TLS 1.3 seul + TLS mutuel + CRL (certificats de la PKI du TP27), client Python, capture chiffrée puis déchiffrée (`editcap --inject-secrets`) ; `docs/bloc6/TP31_presentation.md` : plan et texte de la présentation
 - `captures/`, `rapports/`, `pcap/` : livrables par TP (`TPxx_Sujet_Date.pcapng`)

@@ -1,0 +1,87 @@
+
+===================================================================
+Follow: http,ascii
+Filter: tcp.stream eq 0
+Node 0: 10.10.10.100:42490
+Node 1: 10.10.10.10:4443
+81
+GET /api/whoami HTTP/1.1
+Host: srv.lab.local:4443
+Accept-Encoding: identity
+
+
+	209
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 10:30:30 GMT
+Content-Type: application/json
+Content-Length: 114
+Connection: keep-alive
+Strict-Transport-Security: max-age=63072000
+
+
+	114
+{"cipher":"TLS_AES_256_GCM_SHA384","cn":"etudiant","dn":"C=FR,O=Lab,CN=etudiant","serial":"1002","tls":"TLSv1.3"}
+
+136
+POST /api/messages HTTP/1.1
+Host: srv.lab.local:4443
+Accept-Encoding: identity
+Content-Length: 80
+Content-Type: application/json
+
+
+80
+{"a": "prof", "texte": "Rendu du projet final TP31, mot de passe labo Test123!"}
+	214
+HTTP/1.1 201 CREATED
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 10:30:30 GMT
+Content-Type: application/json
+Content-Length: 136
+Connection: keep-alive
+Strict-Transport-Security: max-age=63072000
+
+
+	136
+{"a":"prof","date":"2026-12-02T10:30:30+00:00","de":"etudiant","id":1,"texte":"Rendu du projet final TP31, mot de passe labo Test123!"}
+
+83
+GET /api/messages HTTP/1.1
+Host: srv.lab.local:4443
+Accept-Encoding: identity
+
+
+	209
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 10:30:30 GMT
+Content-Type: application/json
+Content-Length: 138
+Connection: keep-alive
+Strict-Transport-Security: max-age=63072000
+
+
+	138
+[{"a":"prof","date":"2026-12-02T10:30:30+00:00","de":"etudiant","id":1,"texte":"Rendu du projet final TP31, mot de passe labo Test123!"}]
+
+81
+GET /api/secret HTTP/1.1
+Host: srv.lab.local:4443
+Accept-Encoding: identity
+
+
+	208
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 10:30:30 GMT
+Content-Type: application/json
+Content-Length: 63
+Connection: keep-alive
+Strict-Transport-Security: max-age=63072000
+
+
+	63
+{"coffre":"code d'ouverture du coffre : 7319","projet":"TP31"}
+
+===================================================================

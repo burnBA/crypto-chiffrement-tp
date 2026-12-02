@@ -52,10 +52,13 @@ shot() {  # $1=TPxx $2=filtre d'affichage $3=n° de paquet à sélectionner (0=a
   #   touche xdotool ("ctrl+alt+shift+h" = Follow HTTP Stream, "shift+Right" = déplier le sous-arbre)
   #   ou click:X,Y (clic gauche aux coordonnées écran, fenêtre maximisée en 1280x800)
   #   ou drag:X1,Y1,X2,Y2 (glisser, pour agrandir le panneau des détails)
+  #   ou wheel:X,Y,N (faire défiler un panneau de N crans vers le bas)
   if [[ -n "${SHOT_KEYS:-}" && -n "$w" ]]; then
     echo "$SHOT_KEYS" | tr ' ' '\n' | while read -r k; do
       case "$k" in
         click:*) local xy="${k#click:}"; xdotool mousemove "${xy%,*}" "${xy#*,}" click 1 ;;
+        wheel:*) local w3; IFS=, read -ra w3 <<< "${k#wheel:}"  # wheel:X,Y,N (N crans de molette vers le bas)
+                xdotool mousemove "${w3[0]}" "${w3[1]}" click --repeat "${w3[2]}" --delay 80 5 ;;
         drag:*) local c; IFS=, read -ra c <<< "${k#drag:}"   # drag:X1,Y1,X2,Y2 (ex. séparateur de panneaux)
                 xdotool mousemove "${c[0]}" "${c[1]}" mousedown 1 mousemove "${c[2]}" "${c[3]}" mouseup 1 ;;
         *) xdotool key --window "$w" "$k" ;;
