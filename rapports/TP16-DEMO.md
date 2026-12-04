@@ -349,4 +349,4 @@ Sur srv-app puis rtr-lab, en direct :
 - Une config sûre : **IKEv2 seul**, **AEAD (AES-GCM)**, **DH elliptique ≥ 19**, **PFS**
 - Les deux côtés doivent proposer la même suite, sinon **NO_PROPOSAL_CHOSEN** : c'est aussi ce qui empêche le repli vers des algorithmes faibles
 
-Fichiers : [`docs/ipsec-demo/manip-live.md`](../docs/ipsec-demo/manip-live.md), [`pcap/TP16-durci/`](../pcap/TP16-durci/), [`scripts/demo-ipsec.ps1`](../scripts/demo-ipsec.ps1), [`configs/vyos/ipsec-durci.sh`](../configs/vyos/ipsec-durci.sh), [`configs/srv-app/ipsec-demo.sh`](../configs/srv-app/ipsec-demo.sh)
+Fichiers : [`pcap/TP16-durci/`](../pcap/TP16-durci/), [`scripts/demo-ipsec.ps1`](../scripts/demo-ipsec.ps1), [`configs/vyos/ipsec-durci.sh`](../configs/vyos/ipsec-durci.sh), [`configs/srv-app/ipsec-demo.sh`](../configs/srv-app/ipsec-demo.sh)

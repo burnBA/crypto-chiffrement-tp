@@ -7,3 +7,6 @@ hackmd.token
 *.qcow2
 *.7z
 __pycache__/
+
+# Antisèche de la démo IPsec : gardée en local seulement
+docs/ipsec-demo/manip-live.md
