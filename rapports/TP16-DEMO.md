@@ -36,7 +36,8 @@ Lab Crypto & Chiffrement, décembre 2026
 5. Notre tunnel **avant**
 6. Le durcissement **après**
 7. Les preuves en captures
-8. Démo live
+8. IPsec face aux autres VPN, et comment on l'attaque
+9. Démo live
 
 ---
 
@@ -274,6 +275,56 @@ site-b-vers-site-a: #93, INSTALLED, ESP:AES_GCM_16-256/ECP_384
 - Post-quantique : strongSwan 6 et VyOS proposent déjà **ML-KEM** (groupes 33 à 35) en échange de clé additionnel (RFC 9370)
 - Clés lisibles par root sur une passerelle : c'est ce qui nous permet de déchiffrer en TP, **à protéger en vrai**
 - WireGuard (TP17) : même objectif, configuration bien plus simple, mais suite crypto figée
+
+---
+
+## IPsec face aux autres VPN
+
+| | **IPsec / IKEv2** | **WireGuard** | **OpenVPN** |
+|---|---|---|---|
+| Où ça tourne | noyau, couche 3 (IP) | noyau, couche 3 (IP) | programme, tunnel dans TLS |
+| Choix des algorithmes | **négociés** (agilité) | figés (ChaCha20, Curve25519) | négociés via TLS |
+| Standard | **IETF** (RFC 7296) | non (spécification ouverte) | non (projet libre) |
+| Support natif | **Windows, macOS, iOS, Android, routeurs** | Linux, clients à installer ailleurs | client à installer |
+| Performances | très bonnes (AES-NI) | excellentes | moyennes |
+| Configuration | complexe | très simple | moyenne |
+| Passe les pare-feu | UDP 500/4500, ESP | un port UDP | UDP ou **TCP 443** |
+
+----
+
+## Les points forts d'IPsec
+
+- **Standard ouvert et interopérable** : un VyOS parle avec un strongSwan, un Cisco, un Fortinet, un Windows…
+- **Natif partout** : aucun logiciel à installer sur les postes ni sur les routeurs
+- **Agilité cryptographique** : on vient de passer de CBC/MODP à GCM/ECP **sans changer de protocole**
+- **Dans le noyau** : rapide, accéléré par le matériel
+- **Prêt pour le post-quantique** : échanges de clés additionnels ML-KEM (RFC 9370)
+- Le revers : la **complexité**, source principale d'erreurs de configuration
+
+---
+
+## Attaquer IPsec / IKEv2 (1/2)
+
+*Présentation pédagogique des angles d'attaque connus, et de ce qui les bloque.*
+
+| Attaque | Principe | Parade |
+|---|---|---|
+| **Reconnaissance** (`ike-scan`) | sonder la passerelle : version, éditeur, algorithmes acceptés | rien de secret ; n'accepter que des pairs et suites connus |
+| **Dictionnaire hors ligne sur la PSK** | récupérer un échange authentifié (écoute en IKEv1 *Aggressive Mode*, usurpation active en IKEv2) puis tester des mots de passe sur son PC | **PSK longue et aléatoire** ou **certificats** ; IKEv1 coupé |
+| **Repli (downgrade)** | pousser les passerelles vers une suite faible | n'accepter que des suites fortes (**preuve 2**) |
+| **Réutilisation de clé / Bleichenbacher** (Felsch et al., USENIX 2018) | un mode IKEv1 à nonces chiffrés RSA sert d'oracle, qui permet même de forger des signatures IKEv2 si la même clé RSA sert partout | pas d'IKEv1, une clé par usage, correctifs (ex. CVE-2018-0131) |
+
+----
+
+## Attaquer IPsec / IKEv2 (2/2)
+
+| Attaque | Principe | Parade |
+|---|---|---|
+| **Déni de service** | inonder de `IKE_SA_INIT` : chaque réponse coûte un calcul Diffie-Hellman | **cookies IKEv2**, limite des SA en cours de création, puzzles (RFC 8019) |
+| **Vol des clés sur une passerelle** | en root, `ip xfrm state` donne les clés ESP (**ce qu'on fait en TP**) | durcir les passerelles ; la **PFS** limite les dégâts à une période |
+| **Failles d'implémentation** | bugs dans le code qui lit les messages IKE | mettre à jour strongSwan / VyOS |
+
+> Le chiffrement lui-même (AES-GCM, ECP-384) n'est pas l'angle d'attaque réaliste : on attaque le **mot de passe**, la **config**, la **machine** ou le **code**.
 
 ---
 
