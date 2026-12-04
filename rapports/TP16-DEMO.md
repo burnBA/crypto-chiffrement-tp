@@ -4,7 +4,20 @@ type: slide
 slideOptions:
   theme: white
   transition: slide
+  width: 1400
+  height: 1000
+  margin: 0.03
 ---
+
+<style>
+.reveal h1 { font-size: 2.2em; }
+.reveal h2 { font-size: 1.5em; margin-bottom: 0.4em; }
+.reveal p, .reveal li, .reveal blockquote { font-size: 0.8em; line-height: 1.35; }
+.reveal table { font-size: 0.72em; }
+.reveal pre { font-size: 0.5em; width: 100%; box-shadow: none; }
+.reveal pre code { max-height: 600px; }
+.reveal section img { max-height: 700px; max-width: 100%; margin: 0.2em auto; border: none; box-shadow: none; }
+</style>
 
 # IPsec / IKEv2
 ### Comprendre puis durcir un VPN site à site
@@ -43,6 +56,7 @@ Une suite de protocoles qui protège **la couche réseau (IP)** : tout le trafic
 | Protège | une connexion | tout un réseau |
 | Configuré par | l'appli | le système / le routeur |
 | Exemple | HTTPS | VPN site à site |
+
 ---
 
 ## Les trois briques
@@ -60,6 +74,7 @@ Une suite de protocoles qui protège **la couche réseau (IP)** : tout le trafic
 ## Mode tunnel
 
 ![Le paquet d'origine est chiffré en entier puis encapsulé derrière un nouvel en-tête IP et un en-tête ESP](../captures/TP16-durci/schemas/2-mode-tunnel.png)
+
 ---
 
 ## SA, SPI, SAD
@@ -82,6 +97,7 @@ src 10.10.10.10 dst 10.10.10.1
 ## IKEv2 en quatre échanges
 
 ![IKE_SA_INIT en clair, IKE_AUTH chiffré, puis CREATE_CHILD_SA et INFORMATIONAL](../captures/TP16-durci/schemas/3-ikev2-echanges.png)
+
 ---
 
 ## Une suite cryptographique
@@ -102,6 +118,7 @@ GCM est un chiffrement **AEAD** : chiffre et authentifie en une seule passe.
 ## Diffie-Hellman et PFS
 
 ![Diffie-Hellman : secret commun sans l'envoyer ; PFS : un DH neuf par SA, une clé volée ne compromet qu'une période](../captures/TP16-durci/schemas/4-dh-pfs.png)
+
 ---
 
 ## Notre lab
@@ -110,6 +127,7 @@ GCM est un chiffrement **AEAD** : chiffre et authentifie en une seule passe.
 - Authentification par **clé pré-partagée** (PSK), identités = adresses IP
 - Captures prises **sur srv-app** (`tcpdump`), analysées dans Wireshark sur Kali
 - Pour le TP, on déchiffre ESP avec les clés lues dans `ip xfrm state` (**lab uniquement**)
+
 ---
 
 ## Avant : la config du TP16
