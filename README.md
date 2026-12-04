@@ -2,6 +2,8 @@
 
 Travaux pratiques « Crypto et Chiffrement » (TP0 à TP31), réalisés sur un home lab Proxmox.
 
+**Sommaire de tous les TP** (liens vers chaque rapport et chaque note HackMD, présentation IPsec, projet final TP31) : [rapports/SOMMAIRE.md](rapports/SOMMAIRE.md), aussi publié sur [HackMD](https://hackmd.io/FjvJmLBpSaOwfXdnnTm4Lw).
+
 ## Lab
 
 Réseau isolé `10.10.10.0/24` sur le bridge `vmbr2` (sans uplink), passerelle/pare-feu VyOS.

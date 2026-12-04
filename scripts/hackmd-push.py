@@ -7,6 +7,7 @@ jamais dans le dépôt).
   hackmd-push.py me                  vérifie le token (affiche le compte)
   hackmd-push.py list                liste les notes
   hackmd-push.py push TP14           publie rapports/TP14.md (crée ou met à jour la note)
+  hackmd-push.py push SOMMAIRE       publie rapports/SOMMAIRE.md (note sommaire de tous les TP)
 
 Images : l'API HackMD v1 n'expose pas d'upload d'image. Les liens locaux du rapport
 (captures/TP14/xxx.png) sont donc réécrits vers l'URL brute GitHub du dépôt
@@ -70,7 +71,10 @@ def rewrite_images(md):
 
 
 def push(tp):
-    tp = tp.upper() if tp.upper().startswith("TP") else f"TP{int(tp):02d}"
+    if tp.isdigit():
+        tp = f"TP{int(tp):02d}"
+    else:
+        tp = tp.upper()  # TP14, TP16-DEMO, SOMMAIRE...
     src = REPO / "rapports" / f"{tp}.md"
     if not src.exists():
         sys.exit(f"Rapport introuvable : {src}")
