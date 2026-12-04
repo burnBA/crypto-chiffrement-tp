@@ -281,15 +281,15 @@ site-b-vers-site-a: #93, INSTALLED, ESP:AES_GCM_16-256/ECP_384
 
 ## Démo live
 
-```powershell
-.\scripts\demo-ipsec.ps1
-```
+Sur srv-app puis rtr-lab, en direct :
 
-1. Profil **avant** : tunnel en AES-CBC / MODP 2048
-2. Tentative **IKEv1** → refusée
-3. Bascule vers le profil **durci** (VyOS + strongSwan)
-4. **Rekey** : nouveaux SPI, `ECP_384`
-5. IKEv1 et ancienne suite → **NO_PROPOSAL_CHOSEN**
+1. La config : `version = 2`, suites GCM / SHA-384 / ECP-384
+2. `swanctl --list-sas` : le tunnel négocié, ses SPI
+3. Un ping site B → site A : les compteurs ESP montent
+4. `swanctl --rekey` : nouveaux SPI, `/ECP_384` = PFS
+5. Tentative **IKEv1** → `NO_PROPOSAL_CHOSEN`
+6. Tentative avec l'**ancienne suite** → `NO_PROPOSAL_CHOSEN`
+7. Le même tunnel vu du routeur VyOS : `show vpn ipsec sa`
 
 ---
 
@@ -300,4 +300,4 @@ site-b-vers-site-a: #93, INSTALLED, ESP:AES_GCM_16-256/ECP_384
 - Une config sûre : **IKEv2 seul**, **AEAD (AES-GCM)**, **DH elliptique ≥ 19**, **PFS**
 - Les deux côtés doivent proposer la même suite, sinon **NO_PROPOSAL_CHOSEN** : c'est aussi ce qui empêche le repli vers des algorithmes faibles
 
-Fichiers : [`pcap/TP16-durci/`](../pcap/TP16-durci/), [`scripts/demo-ipsec.ps1`](../scripts/demo-ipsec.ps1), [`configs/vyos/ipsec-durci.sh`](../configs/vyos/ipsec-durci.sh), [`configs/srv-app/ipsec-demo.sh`](../configs/srv-app/ipsec-demo.sh)
+Fichiers : [`docs/ipsec-demo/manip-live.md`](../docs/ipsec-demo/manip-live.md), [`pcap/TP16-durci/`](../pcap/TP16-durci/), [`scripts/demo-ipsec.ps1`](../scripts/demo-ipsec.ps1), [`configs/vyos/ipsec-durci.sh`](../configs/vyos/ipsec-durci.sh), [`configs/srv-app/ipsec-demo.sh`](../configs/srv-app/ipsec-demo.sh)
