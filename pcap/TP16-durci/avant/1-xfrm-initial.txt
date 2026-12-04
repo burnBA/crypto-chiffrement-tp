@@ -1,0 +1,14 @@
+src 10.10.10.10 dst 10.10.10.1
+	proto esp spi 0xcb18ef47 reqid 1 mode tunnel
+	replay-window 0 flag af-unspec
+	auth-trunc hmac(sha256) 0x1bb775d34dd923a2c33442ff281b1eb10d3e38ae4343941567f0c568c037ba1b 128
+	enc cbc(aes) 0x4c85056ebde5bb8b15d2beeb585256eb03ce26f98d2893aa3b7564f514f0cf0e
+	lastused 2026-12-04 10:37:36
+	anti-replay context: seq 0x0, oseq 0x4, bitmap 0x00000000
+src 10.10.10.1 dst 10.10.10.10
+	proto esp spi 0xcff7dfaf reqid 1 mode tunnel
+	replay-window 32 flag af-unspec
+	auth-trunc hmac(sha256) 0x4c70df40d9ebeb5d8b598dd0170409f82faaa1dff9aad29d7bb2a9360dc21f8a 128
+	enc cbc(aes) 0xe3d9b4634a2c14191a95aff1737fee37350e4ede850c704992692f5bdbbaff27
+	lastused 2026-12-04 10:37:36
+	anti-replay context: seq 0x4, oseq 0x0, bitmap 0x0000000f

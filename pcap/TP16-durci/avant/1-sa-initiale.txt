@@ -1,0 +1,11 @@
+rtr-lab: #21, ESTABLISHED, IKEv2, 6717cab779020360_i* d6700b5c3576bb13_r
+  local  '10.10.10.10' @ 10.10.10.10[4500]
+  remote '10.10.10.1' @ 10.10.10.1[4500]
+  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048
+  established 2s ago, rekeying in 13048s
+  site-b-vers-site-a: #88, reqid 1, INSTALLED, TUNNEL, ESP:AES_CBC-256/HMAC_SHA2_256_128
+    installed 2s ago, rekeying in 3332s, expires in 3958s
+    in  cff7dfaf,    336 bytes,     4 packets,     1s ago
+    out cb18ef47,    336 bytes,     4 packets,     1s ago
+    local  10.50.2.0/24
+    remote 10.50.1.0/24

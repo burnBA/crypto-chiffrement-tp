@@ -1,0 +1,18 @@
+src 10.10.10.10 dst 10.10.10.1
+	proto esp spi 0xc8352832 reqid 1 mode tunnel
+	replay-window 0 flag af-unspec
+	aead rfc4106(gcm(aes)) 0xf0e3ec239d569e1154174feefffc50f8517483e72e3ebca582732e23b2dcbdd7434b6d36 128
+	lastused 2026-12-04 10:38:50
+	anti-replay context: seq 0x0, oseq 0x3, bitmap 0x00000000
+src 10.10.10.1 dst 10.10.10.10
+	proto esp spi 0xc96e1867 reqid 1 mode tunnel
+	replay-window 32 flag af-unspec
+	aead rfc4106(gcm(aes)) 0x6c6c183e8ac3e1f4ec643e3bc7f1e7f32eb98acbd309d5676ef391a7a162531a16ef665f 128
+	lastused 2026-12-04 10:38:50
+	anti-replay context: seq 0x3, oseq 0x0, bitmap 0x00000007
+src 10.10.10.1 dst 10.10.10.10
+	proto esp spi 0xc64f2fef reqid 1 mode tunnel
+	replay-window 32 flag af-unspec
+	aead rfc4106(gcm(aes)) 0x0c32bfb4d8af60052f36db1f3cce237341213c9eb05db22cf368c86c65ba19e38a605688 128
+	lastused 2026-12-04 10:38:46
+	anti-replay context: seq 0x4, oseq 0x0, bitmap 0x0000000f

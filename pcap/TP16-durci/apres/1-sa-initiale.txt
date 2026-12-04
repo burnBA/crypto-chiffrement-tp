@@ -1,0 +1,11 @@
+rtr-lab: #25, ESTABLISHED, IKEv2, 1e04e6abcd0cb564_i* b8787a2b852d8bbe_r
+  local  '10.10.10.10' @ 10.10.10.10[4500]
+  remote '10.10.10.1' @ 10.10.10.1[4500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 3s ago, rekeying in 14050s
+  site-b-vers-site-a: #92, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 3s ago, rekeying in 3431s, expires in 3957s
+    in  c64f2fef,    336 bytes,     4 packets,     0s ago
+    out ca07e912,    336 bytes,     4 packets,     0s ago
+    local  10.50.2.0/24
+    remote 10.50.1.0/24
