@@ -24,7 +24,7 @@ Le texte entre guillemets (dans les encadrés) est à dire ; tu peux le reformul
 
 ### Diapo 2 : « Au programme »
 
-> « Le plan : à quoi sert IPsec, ses briques de base, comment deux passerelles négocient le tunnel avec IKEv2, le rôle de Diffie-Hellman et de la PFS. Puis notre tunnel avant, le durcissement, les preuves en captures, et la démo. »
+> « Le plan : à quoi sert IPsec, ses briques de base, comment deux passerelles négocient le tunnel avec IKEv2, le rôle de Diffie-Hellman et de la PFS. Puis notre tunnel avant, le durcissement, les preuves en captures, une comparaison avec les autres VPN et les attaques connues, et enfin la démo. »
 
 📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
 
@@ -312,7 +312,62 @@ Le texte entre guillemets (dans les encadrés) est à dire ; tu peux le reformul
 - **Root** : Le compte administrateur sous Linux, qui a tous les droits.
 - **WireGuard** : Autre protocole de VPN, récent et très simple, avec des algorithmes fixes (TP17).
 
-### Diapo 22 : « Démo live »
+### Diapo 22 : « IPsec face aux autres VPN » (tableau)
+
+*Dans le mode slide : flèche ➡️ pour arriver ici, puis flèche ⬇️ pour la sous-diapo « Les points forts d'IPsec ».*
+
+> « Avant la démo, je situe IPsec par rapport aux deux autres VPN qu'on croise le plus : WireGuard et OpenVPN. IPsec et WireGuard tournent tous les deux dans le noyau, au niveau IP, donc ils sont rapides. OpenVPN, lui, est un programme qui fait passer le trafic dans un tunnel TLS : c'est plus lent, mais ça passe partout, même en TCP 443. La grosse différence avec WireGuard, c'est le choix des algorithmes : WireGuard les fige, ce qui le rend très simple ; IPsec les négocie, et c'est ce qui nous a permis de durcir le tunnel aujourd'hui. Enfin, IPsec est un standard IETF, intégré nativement dans Windows, macOS, iOS, Android et tous les routeurs. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **OpenVPN** : VPN libre qui encapsule le trafic dans du TLS (comme HTTPS), en UDP ou en TCP.
+- **Couche 3** : La couche IP : le VPN chiffre des paquets IP entiers.
+- **Noyau** : Le cœur du système d'exploitation ; ce qui y tourne est plus rapide qu'un programme ordinaire.
+- **TLS** : Le protocole qui sécurise HTTPS.
+- **ChaCha20 / Curve25519** : Chiffrement et échange de clés modernes, choisis une fois pour toutes par WireGuard.
+- **AES-NI** : Instructions du processeur qui accélèrent AES.
+- **IETF / RFC** : L'organisme qui normalise Internet, et ses documents de référence (IKEv2 = RFC 7296).
+
+### Diapo 23 : « Les points forts d'IPsec » (sous-diapo, flèche ⬇️)
+
+> « Ce que j'en retiens comme points forts : c'est un standard, donc un VyOS parle à un strongSwan, un Cisco ou un Fortinet ; il est déjà présent partout, rien à installer ; il a l'agilité cryptographique : on vient de passer de CBC et MODP à GCM et courbes elliptiques sans changer de protocole ; il tourne dans le noyau ; et il est prêt pour le post-quantique avec la RFC 9370. Le revers, c'est la complexité : la plupart des problèmes IPsec sont des erreurs de configuration. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Interopérable** : Des équipements de marques différentes peuvent monter un tunnel ensemble.
+- **Agilité cryptographique** : Pouvoir changer d'algorithme sans changer de protocole.
+- **Fortinet / Cisco** : Grandes marques de pare-feu et de routeurs.
+
+### Diapo 24 : « Attaquer IPsec / IKEv2 (1/2) »
+
+*Dans le mode slide : flèche ➡️ pour arriver ici, puis flèche ⬇️ pour la partie 2/2.*
+
+> « Pour être complet, je présente les angles d'attaque connus, uniquement pour comprendre ce que le durcissement protège. D'abord la reconnaissance : un outil comme ike-scan sonde la passerelle et devine l'éditeur et les algorithmes acceptés. Ensuite le dictionnaire hors ligne sur la clé pré-partagée : si l'attaquant récupère un échange authentifié, il peut tester des mots de passe chez lui, sans limite ; d'où une PSK longue et aléatoire, ou des certificats. Le repli, ou downgrade, c'est pousser les passerelles vers une suite faible : c'est exactement ce que la preuve 2 montre comme refusé. Et des chercheurs ont montré en 2018 que réutiliser la même clé RSA entre IKEv1 et IKEv2 permettait de forger des signatures : d'où pas d'IKEv1, et une clé par usage. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **ike-scan** : Outil qui envoie des messages IKE pour identifier une passerelle VPN.
+- **Attaque par dictionnaire hors ligne** : Tester des milliers de mots de passe sur une capture, sans contacter la cible.
+- **Aggressive Mode** : Mode rapide d'IKEv1 qui laisse fuir un hash de la PSK, donc attaquable.
+- **Downgrade (repli)** : Forcer l'usage d'une version ou d'algorithmes plus faibles.
+- **Bleichenbacher** : Famille d'attaques qui exploitent les réponses d'erreur d'un déchiffrement RSA comme « oracle ».
+- **Oracle** : Un service qui répond oui ou non et laisse fuir un peu d'information à chaque réponse.
+- **RSA** : Algorithme à clé publique, utilisé ici pour s'authentifier par signature.
+- **CVE** : Identifiant public d'une faille de sécurité (ici CVE-2018-0131 chez Cisco).
+- **USENIX** : Grande conférence de recherche en sécurité informatique.
+
+### Diapo 25 : « Attaquer IPsec / IKEv2 (2/2) » (sous-diapo, flèche ⬇️)
+
+> « Il reste le déni de service : inonder la passerelle de demandes IKE_SA_INIT, chacune coûte un calcul Diffie-Hellman ; IKEv2 répond avec des cookies et des limites. Le vol de clés sur la passerelle : c'est ce qu'on a fait dans le TP avec ip xfrm state pour déchiffrer dans Wireshark ; un attaquant root peut faire pareil, d'où le durcissement des machines, et la PFS limite les dégâts à une seule période de clés. Enfin les failles d'implémentation, qui se corrigent par les mises à jour. Le message à retenir : personne ne casse AES-GCM ou ECP-384 ; les attaques réalistes visent le mot de passe, la configuration, la machine ou le code. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Déni de service (DoS)** : Saturer un service pour le rendre indisponible.
+- **Cookie IKEv2** : Jeton que la passerelle demande de renvoyer avant de faire le calcul coûteux, pour écarter les fausses adresses.
+- **Puzzle (RFC 8019)** : Petit calcul imposé au client pour ralentir une inondation.
+- **Faille d'implémentation** : Bug dans le logiciel (strongSwan, VyOS), pas dans le protocole.
+
+### Diapo 26 : « Démo live »
 
 > « Maintenant je vous montre tout ça en direct, sur les vraies machines. »
 
@@ -323,7 +378,7 @@ Le texte entre guillemets (dans les encadrés) est à dire ; tu peux le reformul
 - **PowerShell** : Le terminal de Windows d'où tu lances les commandes.
 - **SSH** : Secure Shell : connexion chiffrée à une machine distante en ligne de commande.
 
-### Diapo 23 : « À retenir » (à afficher après la démo)
+### Diapo 27 : « À retenir » (à afficher après la démo)
 
 > « Pour conclure : IPsec protège tout le trafic IP entre deux réseaux. IKE négocie et fabrique les clés, ESP protège les données. Une configuration sûre aujourd'hui, c'est IKEv2 seul, AES-GCM, un Diffie-Hellman elliptique et la PFS. Et comme les deux côtés doivent proposer la même suite, une passerelle bien configurée refuse tout retour en arrière. Merci, avez-vous des questions ? »
 
@@ -534,6 +589,8 @@ vyos@rtr-lab:~$ exit
 | La PSK, c'est bien ? | C'est le maillon faible qui reste. La suite logique, ce sont des **certificats**, avec notre PKI du TP27. |
 | Et le post-quantique ? | strongSwan 6 et VyOS proposent déjà **ML-KEM** comme échange de clé additionnel (RFC 9370). |
 | Quelle différence avec WireGuard ? | WireGuard (TP17) se configure bien plus simplement, mais sa suite crypto est figée et il n'y a pas de négociation. |
+| Pourquoi pas WireGuard pour un site à site ? | Algorithmes figés, pas de standard IETF, pas natif sur les routeurs ni sur Windows. Entre équipements variés, IPsec reste la référence. |
+| IPsec a-t-il déjà été cassé ? | Pas le chiffrement. Les attaques connues visent IKEv1, les PSK faibles, la réutilisation de clés ou des bugs de code : d'où IKEv1 coupé et des suites fortes. |
 
 ## E. Option : la démo entièrement scriptée
 
