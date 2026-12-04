@@ -8,15 +8,29 @@ Slides en mode présentation : **https://hackmd.io/p/DSyKskO7TgiLMFLk8RjhBw** (o
 
 # Partie 1 : ce que tu dis, diapo par diapo
 
-Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les *notes en italique* sont pour toi.
+Le texte entre guillemets (dans les encadrés) est à dire ; tu peux le reformuler avec tes mots. Les *notes en italique* sont pour toi. À la fin de chaque diapo, la liste 📖 **Mots à connaître** explique en une ligne les termes techniques de la diapo, pour que tu puisses répondre si on te demande « c'est quoi … ? ».
 
 ### Diapo 1 : titre « IPsec / IKEv2 »
 
 > « Bonjour. Je vais vous présenter IPsec, le protocole qui sert à monter des VPN entre deux sites. D'abord je vous explique comment il fonctionne, ensuite je vous montre comment j'ai durci le tunnel IPsec de notre lab, avec des captures avant et après, et je termine par une démo en direct. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **IPsec** : « IP security » : ensemble de protocoles qui chiffre et authentifie les paquets IP entre deux machines ou deux réseaux.
+- **IKEv2** : Internet Key Exchange version 2 : le protocole qui négocie les algorithmes et fabrique les clés d'IPsec (version 1 = ancienne).
+- **VPN** : Virtual Private Network : un « tunnel » chiffré qui relie des réseaux à travers un réseau non sûr comme Internet.
+- **Site à site** : VPN qui relie deux réseaux entiers (deux agences), par opposition au VPN « nomade » d'un seul PC.
+- **Durcir** : Renforcer la sécurité d'une config : algorithmes plus forts, options faibles désactivées.
+
 ### Diapo 2 : « Au programme »
 
 > « Le plan : à quoi sert IPsec, ses briques de base, comment deux passerelles négocient le tunnel avec IKEv2, le rôle de Diffie-Hellman et de la PFS. Puis notre tunnel avant, le durcissement, les preuves en captures, et la démo. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **SA** : Security Association : l'accord entre les deux passerelles (algorithmes + clés + durée), détaillé diapo 6.
+- **Diffie-Hellman** : Méthode pour fabriquer une clé secrète commune sans l'envoyer, détaillée diapo 9.
+- **PFS** : Perfect Forward Secrecy : de nouvelles clés indépendantes à chaque renouvellement, détaillée diapo 9.
 
 ### Diapo 3 : « IPsec, c'est quoi ? » (schéma des deux sites)
 
@@ -30,6 +44,17 @@ Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les
 
 > « On peut comparer avec TLS, le S de HTTPS. TLS protège **une connexion** d'une application. IPsec travaille plus bas, au niveau réseau, et protège **tout un réseau**, sans que les applications aient besoin de le savoir. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **VyOS** : Système d'exploitation de routeur, libre, basé sur Linux (Debian). Il se configure en lignes de commande `set …`, comme un routeur Cisco ou Juniper. C'est notre rtr-lab.
+- **strongSwan** : Logiciel libre qui implémente IPsec/IKE sous Linux. VyOS l'utilise en interne ; sur srv-app on le pilote avec la commande `swanctl`.
+- **Ubuntu** : Distribution Linux ; srv-app tourne sous Ubuntu 24.04.
+- **Passerelle** : Machine en bordure d'un réseau qui chiffre ce qui sort vers l'autre site et déchiffre ce qui arrive.
+- **ESP** : Encapsulating Security Payload : le format des paquets chiffrés d'IPsec (diapo 4).
+- **Couche réseau (IP)** : Couche 3 du modèle OSI, celle des adresses IP et du routage. Tout ce qui est au-dessus (TCP, UDP, HTTP…) est donc protégé.
+- **TLS** : Transport Layer Security : le chiffrement du HTTPS ; il protège une connexion d'une application, pas tout le réseau.
+- **HTTPS** : HTTP chiffré avec TLS, le cadenas du navigateur.
+
 ### Diapo 4 : « Les trois briques »
 
 > « IPsec repose sur deux protocoles. **IKE**, sur UDP 500 et 4500, c'est la négociation : les deux passerelles se mettent d'accord sur les algorithmes, s'authentifient, et fabriquent les clés. **ESP**, protocole IP numéro 50, c'est ce qui transporte les données chiffrées. »
@@ -37,6 +62,15 @@ Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les
 > « Il existe aussi AH, qui ne fait que de l'intégrité sans chiffrer : on ne l'utilise quasiment plus. »
 >
 > « Pour retenir : IKE, c'est le **plan de contrôle**, ESP le **plan de données**. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **IKE** : Internet Key Exchange : le protocole de négociation d'IPsec (choix des algorithmes, authentification, création des clés).
+- **UDP 500 / 4500** : Ports utilisés par IKE. Le 4500 sert aussi quand il y a du NAT (traduction d'adresses) sur le chemin.
+- **Protocole IP 50** : Numéro qui identifie ESP dans l'en-tête IP (comme 6 = TCP, 17 = UDP, 1 = ICMP).
+- **AH** : Authentication Header : vérifie l'intégrité mais ne chiffre pas ; presque plus utilisé.
+- **Intégrité** : Garantie que le paquet n'a pas été modifié en route.
+- **Plan de contrôle / plan de données** : Contrôle = la partie qui négocie et organise (IKE) ; données = la partie qui transporte le trafic (ESP).
 
 ### Diapo 5 : « Mode tunnel » (schéma du paquet)
 
@@ -46,11 +80,33 @@ Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les
 >
 > « En clair, il reste seulement le **SPI**, qui dit au destinataire quelle clé utiliser, et un **numéro de séquence** contre le rejeu. Si un seul bit est modifié en route, l'ICV ne correspond plus et le paquet est rejeté. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Mode tunnel** : Mode IPsec où le paquet entier est chiffré et emballé dans un nouveau paquet IP (le plus utilisé entre deux sites).
+- **Mode transport** : L'autre mode : seule la charge utile est chiffrée, l'en-tête IP d'origine reste visible (utilisé entre deux machines).
+- **En-tête** : Le début d'un paquet, qui contient les informations de livraison (adresses, numéro de protocole…).
+- **Encapsuler** : Mettre un paquet à l'intérieur d'un autre, comme une lettre dans une deuxième enveloppe.
+- **AES-GCM** : AES = l'algorithme de chiffrement standard ; GCM = un mode qui chiffre et vérifie l'intégrité en même temps.
+- **ICV** : Integrity Check Value : le « sceau » à la fin du paquet ESP qui prouve qu'il n'a pas été modifié.
+- **SPI** : Security Parameter Index : numéro de 32 bits, en clair, qui indique au destinataire quelle SA (donc quelle clé) utiliser.
+- **Numéro de séquence / anti-rejeu** : Compteur qui augmente à chaque paquet ; un paquet déjà vu (rejoué par un attaquant) est rejeté.
+- **IV** : Initialization Vector : valeur aléatoire qui fait qu'un même message chiffré deux fois donne deux résultats différents.
+- **Bourrage (padding)** : Octets ajoutés pour arriver à la bonne taille avant le chiffrement.
+
 ### Diapo 6 : « SA, SPI, SAD »
 
 > « Une **SA**, Security Association, c'est un contrat entre les deux passerelles : quels algorithmes, quelles clés, pour combien de temps. Une SA ne marche que **dans un sens**, donc un tunnel, c'est une SA pour IKE plus **deux SA ESP**, une par sens. »
 >
 > « Le SPI, c'est le numéro de la SA, écrit en clair dans chaque paquet. Sous Linux, les SA sont stockées dans le noyau : la commande `ip xfrm state` les affiche, clés comprises. C'est grâce à ça qu'on a pu déchiffrer le trafic dans Wireshark pour le TP. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **SA (Security Association)** : « Contrat » à sens unique : algorithmes + clés + durée de vie.
+- **SAD** : Security Association Database : la base où le système range les SA actives.
+- **Noyau / xfrm** : Le noyau est le cœur de Linux ; xfrm est la partie du noyau qui chiffre/déchiffre IPsec et stocke les SA.
+- **`ip xfrm state`** : Commande Linux qui affiche les SA du noyau (clés comprises, en root).
+- **Sel (salt)** : Petite valeur (32 bits) ajoutée à la clé AES-GCM pour fabriquer les IV ; elle fait partie du matériel de clé.
+- **Wireshark** : Logiciel d'analyse de trafic réseau ; il affiche le contenu des paquets capturés.
 
 ### Diapo 7 : « IKEv2 en quatre échanges » (schéma en flèches)
 
@@ -64,11 +120,34 @@ Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les
 >
 > *(ligne du bas)* « Point important pour la suite : si aucune proposition ne convient, la réponse est **NO_PROPOSAL_CHOSEN** et il n'y a pas de tunnel. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **IKE_SA_INIT** : 1er échange IKEv2, en clair : propositions d'algorithmes, clés publiques Diffie-Hellman, nonces.
+- **Nonce** : Nombre aléatoire à usage unique, ajouté pour que chaque négociation soit différente.
+- **IKE SA** : La SA qui protège la négociation IKE elle-même (différente des SA ESP qui protègent les données).
+- **IKE_AUTH** : 2e échange, chiffré : identités, preuve d'authentification, création de la 1re SA ESP.
+- **PSK** : Pre-Shared Key, clé pré-partagée : un mot de passe secret configuré à l'avance sur les deux passerelles.
+- **CREATE_CHILD_SA** : Échange pour créer ou renouveler une SA ESP (la « SA enfant »).
+- **INFORMATIONAL** : Messages de service : suppression de SA, erreurs, vérification que l'autre est vivant (DPD = Dead Peer Detection).
+- **NO_PROPOSAL_CHOSEN** : Réponse d'erreur IKE : « aucune de tes propositions d'algorithmes ne me convient » → pas de tunnel.
+
 ### Diapo 8 : « Une suite cryptographique » (tableau)
 
 > « Une proposition IKE combine quatre choses : un algorithme de **chiffrement**, un d'**intégrité**, une fonction pour **dériver les clés**, la PRF, et un groupe **Diffie-Hellman**. »
 >
 > « Dans la colonne Après : AES-GCM fait à la fois le chiffrement **et** l'intégrité, c'est ce qu'on appelle de l'**AEAD**. Donc plus besoin d'HMAC à part. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Suite cryptographique** : La combinaison complète d'algorithmes utilisée : chiffrement + intégrité + PRF + Diffie-Hellman.
+- **AES-256-CBC** : AES avec clé de 256 bits en mode CBC (Cipher Block Chaining) : chiffre bloc par bloc, sans intégrité intégrée.
+- **HMAC-SHA-256-128** : Code d'authentification basé sur le hachage SHA-256, tronqué à 128 bits : sert à vérifier l'intégrité.
+- **SHA-256 / SHA-384** : Fonctions de hachage (empreinte) de 256 et 384 bits.
+- **PRF** : Pseudo-Random Function : fonction qui dérive toutes les clés à partir du secret Diffie-Hellman.
+- **MODP 2048 / groupe 14** : Diffie-Hellman « classique » sur des nombres de 2048 bits (modulo un grand nombre premier).
+- **ECP-384 / groupe 20** : Diffie-Hellman sur une courbe elliptique de 384 bits : plus sûr et plus compact.
+- **AEAD** : Authenticated Encryption with Associated Data : chiffrement qui garantit aussi l'intégrité (ex. AES-GCM).
+- **ICV 16 o** : Sceau d'intégrité de 16 octets (128 bits).
 
 ### Diapo 9 : « Diffie-Hellman et PFS » (schéma)
 
@@ -76,13 +155,37 @@ Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les
 >
 > *(partie 2)* « La **PFS**, Perfect Forward Secrecy : à chaque renouvellement des clés, environ toutes les heures, on refait un Diffie-Hellman **neuf**. Résultat : si quelqu'un vole les clés de la période 2, il ne déchiffre que la période 2. Ni le passé, ni le futur. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Secret / clé publique** : Chaque machine garde un nombre secret et publie un nombre calculé à partir de lui ; on ne peut pas retrouver le secret à partir du public.
+- **a·G, b·G** : Notation sur courbe elliptique : on « multiplie » un point de départ G (connu de tous) par le secret.
+- **Logarithme discret** : Le problème mathématique difficile qui empêche de retrouver le secret à partir de la valeur publique.
+- **Courbe elliptique** : Objet mathématique utilisé en cryptographie ; il donne la même sécurité que les méthodes classiques avec des clés bien plus petites.
+- **Rekey** : Renouvellement des clés d'une SA (ici environ toutes les heures).
+- **Forward secrecy** : « Confidentialité persistante » : compromettre une clé aujourd'hui ne révèle pas le trafic passé.
+
 ### Diapo 10 : « Notre lab »
 
 > « Concrètement, dans notre lab : le site A est une interface virtuelle sur le routeur VyOS, le site B une interface virtuelle sur srv-app. L'authentification se fait par clé pré-partagée. J'ai capturé le trafic sur srv-app avec tcpdump, puis je l'ai analysé dans Wireshark. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Interface dummy** : Fausse carte réseau virtuelle sous Linux ; on s'en sert pour simuler un réseau de site (dum0, siteb).
+- **Identité** : Le nom sous lequel une passerelle se présente dans IKE ; ici simplement son adresse IP.
+- **tcpdump** : Outil en ligne de commande qui capture les paquets réseau dans un fichier (.pcap).
+- **Kali** : Distribution Linux orientée sécurité ; c'est notre poste d'analyse (Wireshark).
+- **pcap** : Format de fichier des captures réseau, lisible par Wireshark.
+
 ### Diapo 11 : « Avant : la config du TP16 »
 
 > « Voici la configuration de départ, celle du TP16, des deux côtés : IKEv2, AES-256 en mode CBC, SHA-256, et Diffie-Hellman groupe 14, c'est-à-dire MODP 2048 bits. Ça fonctionne et ce n'est pas faux, mais on peut faire mieux. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **swanctl.conf / tp16-lab.conf** : Fichier de configuration de strongSwan sur srv-app.
+- **proposals / esp_proposals** : Les suites proposées pour IKE et pour ESP, écrites « algo-hachage-groupe DH ».
+- **ike-group / esp-group** : Sur VyOS, les blocs de config qui regroupent les paramètres d'IKE et d'ESP.
+- **dh-group 14** : Le groupe Diffie-Hellman MODP 2048 bits, en numérotation officielle.
 
 ### Diapo 12 : « Pourquoi durcir ? »
 
@@ -92,11 +195,30 @@ Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les
 >
 > « AES-GCM chiffre et authentifie en une seule passe, et c'est accéléré par le processeur. Et SHA-384 est cohérent avec le niveau d'ECP-384. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Déprécié** : Officiellement déconseillé par les standards : à ne plus utiliser.
+- **RFC** : Request For Comments : les documents officiels qui définissent les protocoles d'Internet (ici RFC 9395 qui déprécie IKEv1).
+- **Aggressive Mode** : Mode rapide d'IKEv1 qui envoie un hash dérivé de la PSK : un attaquant peut le capturer et tester des mots de passe hors ligne.
+- **Hors ligne** : Attaque faite tranquillement sur son PC, sans plus interagir avec la cible, donc sans limite d'essais.
+- **Bits de sécurité** : Mesure de la difficulté à casser : 112 bits = environ 2^112 essais ; chaque bit en plus double l'effort.
+- **AES-NI** : Instructions du processeur qui accélèrent AES en matériel.
+
 ### Diapo 13 : « Après : la config durcie »
 
 > « La nouvelle configuration : IKEv2 seul, AES-256-GCM, SHA-384, et groupe 20, ECP-384, pour IKE **et** pour la PFS de l'ESP. Je l'ai appliquée des deux côtés, sur strongSwan et sur VyOS, parce que les deux passerelles doivent proposer exactement la même chose. »
 >
 > « Avant de toucher à quoi que ce soit, j'ai pris un **snapshot Proxmox** des deux VM, pour pouvoir revenir en arrière. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **aes256gcm16** : Notation strongSwan : AES-256-GCM avec un sceau (ICV) de 16 octets. Sur VyOS, c'est `aes256gcm128` (128 bits = 16 octets).
+- **prfsha384** : PRF basée sur SHA-384.
+- **ecp384** : Groupe Diffie-Hellman 20, courbe elliptique 384 bits.
+- **key-exchange ikev2** : Option VyOS qui force IKEv2.
+- **pfs dh-group20** : Option VyOS : refaire un Diffie-Hellman ECP-384 à chaque renouvellement de SA ESP.
+- **Snapshot Proxmox** : Photo instantanée d'une VM dans Proxmox (notre hyperviseur) pour pouvoir revenir en arrière.
+- **Proxmox** : Logiciel de virtualisation qui fait tourner toutes les machines du lab.
 
 ### Diapo 14 : « Avant / après en un coup d'œil » (schéma deux colonnes)
 
@@ -106,13 +228,29 @@ Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les
 
 *Flèche bas* → **Sous-diapo « les suites exactes »** : *seulement si on te pose une question de détail ; sinon passe.*
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Octet** : 8 bits ; unité de taille des paquets.
+- **Messages plus petits** : La clé publique ECP-384 fait 96 octets contre 256 pour MODP 2048, d'où des paquets IKE plus légers.
+
 ### Diapo 15 : « Capture : IKE_SA_INIT avant »
 
 > « Voici le premier message IKE, en clair, capturé dans Wireshark avant le durcissement. On lit les quatre transformations proposées : AES-CBC, HMAC-SHA-256 pour l'intégrité, SHA-256 pour la PRF, et en bas le groupe MODP 2048. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Transform** : Dans IKE, une « brique » de la proposition : un algorithme (ENCR, INTEG, PRF ou KE).
+- **ENCR / INTEG / PRF / KE** : Les 4 types de transform : chiffrement, intégrité, dérivation de clés, échange de clés (Diffie-Hellman).
+- **Initiator / Responder** : Celui qui démarre la négociation (srv-app) et celui qui répond (rtr-lab).
+
 ### Diapo 16 : « Capture : IKE_SA_INIT après »
 
 > « Le même message après : plus que **trois** transformations. AES-GCM, qui inclut l'intégrité, PRF SHA-384, et le groupe 20, ECP 384 bits. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Transform ID** : Le numéro officiel de l'algorithme dans le protocole (ex. 20 = AES-GCM avec ICV 16 octets).
+- **384-bit random ECP group (20)** : Nom officiel du groupe Diffie-Hellman 20 : courbe elliptique NIST P-384.
 
 ### Diapo 17 : « Capture : ESP déchiffré avant »
 
@@ -122,23 +260,57 @@ Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les
 
 > « Après le durcissement : l'IV ne fait plus que 8 octets, l'ICV vient d'AES-GCM, et il n'y a presque plus de bourrage. Dans les données du ping, on retrouve le motif que j'avais mis exprès : IPSEC-APRES-2026, écrit en hexadécimal. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Déchiffré dans Wireshark** : En lui donnant les clés lues avec `ip xfrm state` (possible seulement parce qu'on contrôle le lab).
+- **ICMP / ping** : Protocole de test réseau ; « ping » envoie un Echo request et attend un Echo reply.
+- **Hexadécimal** : Écriture des octets en base 16 (0-9, a-f) ; « 49 50 53 » = « IPS ».
+- **RFC 4106** : Le standard qui décrit l'usage d'AES-GCM dans ESP.
+
 ### Diapo 18 : « Preuve 1 : IKEv1 refusé »
 
 > « Première preuve : depuis srv-app, j'ai tenté une connexion en **IKEv1**, avec la **bonne** clé pré-partagée. rtr-lab répond NO-PROPOSAL-CHOSEN : il refuse IKEv1, même avec le bon secret. »
 >
 > *Si on te demande : la config du TP16 était déjà en IKEv2 seul, donc IKEv1 était aussi refusé avant. Le durcissement le rend explicite des deux côtés.*
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Main Mode** : Mode « normal » d'IKEv1 (6 messages) ; ici utilisé pour la tentative refusée.
+- **Notification** : Message d'information ou d'erreur dans IKE, comme NO-PROPOSAL-CHOSEN.
+- **Journal (log)** : Fichier où le service note ce qu'il fait ; ici « no IKE config found » côté rtr-lab.
+
 ### Diapo 19 : « Preuve 2 : l'ancienne suite est refusée »
 
 > « Deuxième preuve, la plus importante : une tentative en IKEv2, mais avec l'**ancienne** suite, CBC et MODP 2048. Refus immédiat, dès le premier message. Ça veut dire qu'on ne peut pas forcer le tunnel à redescendre vers des algorithmes plus faibles. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Repli (downgrade)** : Attaque ou erreur qui fait revenir une connexion vers des algorithmes plus faibles ; ici impossible.
+- **Proposition** : La liste d'algorithmes qu'une passerelle annonce dans IKE_SA_INIT.
 
 ### Diapo 20 : « Preuve 3 : la PFS au renouvellement »
 
 > « Troisième preuve : j'ai forcé le renouvellement des clés. L'ancienne SA est supprimée, la nouvelle a de **nouveaux SPI**, et elle affiche `/ECP_384` : un nouveau Diffie-Hellman a bien eu lieu. C'est la PFS en action. »
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **DELETED / INSTALLED** : États d'une SA : supprimée (ancienne) ou en service (nouvelle).
+- **`swanctl --rekey`** : Commande strongSwan qui force le renouvellement immédiat d'une SA.
+- **/ECP_384** : Indique qu'un échange Diffie-Hellman ECP-384 a servi à créer cette SA : la preuve de la PFS.
+
 ### Diapo 21 : « Limites et pistes »
 
 > « Il reste des limites. La clé pré-partagée est le maillon faible : l'étape suivante serait des certificats, avec la PKI qu'on a montée au TP27. Côté post-quantique, strongSwan 6 et VyOS proposent déjà ML-KEM en complément du Diffie-Hellman. Et WireGuard, qu'on a vu au TP17, fait la même chose avec une config bien plus simple, mais sans possibilité de choisir les algorithmes. »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Certificat** : Carte d'identité numérique signée par une autorité (PKI), plus solide qu'un mot de passe partagé.
+- **PKI** : Public Key Infrastructure : l'ensemble autorité de certification + certificats + listes de révocation (TP27).
+- **Post-quantique** : Cryptographie conçue pour résister aux futurs ordinateurs quantiques, qui casseraient Diffie-Hellman et RSA.
+- **ML-KEM** : Algorithme d'échange de clé post-quantique standardisé par le NIST (ex-Kyber).
+- **RFC 9370** : Standard qui permet d'ajouter plusieurs échanges de clés dans IKEv2 (ex. ECP-384 + ML-KEM).
+- **Root** : Le compte administrateur sous Linux, qui a tous les droits.
+- **WireGuard** : Autre protocole de VPN, récent et très simple, avec des algorithmes fixes (TP17).
 
 ### Diapo 22 : « Démo live »
 
@@ -146,9 +318,19 @@ Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les
 
 *→ Passe à PowerShell et suis la **Partie 2** ci-dessous.*
 
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **PowerShell** : Le terminal de Windows d'où tu lances les commandes.
+- **SSH** : Secure Shell : connexion chiffrée à une machine distante en ligne de commande.
+
 ### Diapo 23 : « À retenir » (à afficher après la démo)
 
 > « Pour conclure : IPsec protège tout le trafic IP entre deux réseaux. IKE négocie et fabrique les clés, ESP protège les données. Une configuration sûre aujourd'hui, c'est IKEv2 seul, AES-GCM, un Diffie-Hellman elliptique et la PFS. Et comme les deux côtés doivent proposer la même suite, une passerelle bien configurée refuse tout retour en arrière. Merci, avez-vous des questions ? »
+
+📖 **Mots à connaître** *(pour toi, à ne pas lire au jury)*
+
+- **Tunnel** : Le lien chiffré entre les deux passerelles, à travers lequel passe le trafic des deux sites.
+
 
 ---
 
