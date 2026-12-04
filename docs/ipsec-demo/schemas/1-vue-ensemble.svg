@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="fl" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  </defs>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="600" y="40" font-size="26" font-weight="bold" text-anchor="middle" fill="#1f2937">IPsec : un tunnel chiffré entre deux réseaux</text>
+
+  <!-- Site A -->
+  <rect x="30" y="90" width="250" height="230" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="155" y="122" font-size="20" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Site A</text>
+  <text x="155" y="150" font-size="16" text-anchor="middle" fill="#1f2937">10.50.1.0/24</text>
+  <rect x="70" y="180" width="170" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="155" y="211" font-size="15" text-anchor="middle" fill="#1f2937">poste 10.50.1.1</text>
+  <text x="155" y="280" font-size="14" text-anchor="middle" fill="#4b5563">trafic en clair</text>
+  <text x="155" y="300" font-size="14" text-anchor="middle" fill="#4b5563">dans le site</text>
+
+  <!-- Site B -->
+  <rect x="920" y="90" width="250" height="230" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="1045" y="122" font-size="20" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Site B</text>
+  <text x="1045" y="150" font-size="16" text-anchor="middle" fill="#1f2937">10.50.2.0/24</text>
+  <rect x="960" y="180" width="170" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="1045" y="211" font-size="15" text-anchor="middle" fill="#1f2937">poste 10.50.2.1</text>
+  <text x="1045" y="280" font-size="14" text-anchor="middle" fill="#4b5563">trafic en clair</text>
+  <text x="1045" y="300" font-size="14" text-anchor="middle" fill="#4b5563">dans le site</text>
+
+  <!-- Passerelles -->
+  <rect x="310" y="160" width="170" height="90" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="395" y="192" font-size="17" font-weight="bold" text-anchor="middle" fill="#92400e">rtr-lab</text>
+  <text x="395" y="214" font-size="14" text-anchor="middle" fill="#1f2937">VyOS</text>
+  <text x="395" y="236" font-size="14" text-anchor="middle" fill="#1f2937">10.10.10.1</text>
+  <rect x="720" y="160" width="170" height="90" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="805" y="192" font-size="17" font-weight="bold" text-anchor="middle" fill="#92400e">srv-app</text>
+  <text x="805" y="214" font-size="14" text-anchor="middle" fill="#1f2937">strongSwan</text>
+  <text x="805" y="236" font-size="14" text-anchor="middle" fill="#1f2937">10.10.10.10</text>
+  <line x1="280" y1="205" x2="310" y2="205" stroke="#374151" stroke-width="3"/>
+  <line x1="890" y1="205" x2="920" y2="205" stroke="#374151" stroke-width="3"/>
+
+  <!-- Tunnel -->
+  <rect x="480" y="180" width="240" height="50" rx="25" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+  <text x="600" y="203" font-size="16" font-weight="bold" text-anchor="middle" fill="#14532d">tunnel IPsec</text>
+  <text x="600" y="222" font-size="13" text-anchor="middle" fill="#14532d">ESP chiffré + authentifié</text>
+  <text x="600" y="150" font-size="14" text-anchor="middle" fill="#4b5563">réseau non sûr (Internet, ici vmbr2)</text>
+
+  <!-- Observateur -->
+  <rect x="330" y="370" width="540" height="160" rx="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="600" y="400" font-size="18" font-weight="bold" text-anchor="middle" fill="#7f1d1d">Ce que voit un espion sur le réseau</text>
+  <text x="600" y="432" font-size="16" text-anchor="middle" fill="#1f2937">✔ les deux passerelles : 10.10.10.1 ⇄ 10.10.10.10</text>
+  <text x="600" y="458" font-size="16" text-anchor="middle" fill="#1f2937">✔ le protocole ESP, un SPI, un numéro de séquence</text>
+  <text x="600" y="484" font-size="16" text-anchor="middle" fill="#1f2937">✘ les adresses internes 10.50.x.x</text>
+  <text x="600" y="510" font-size="16" text-anchor="middle" fill="#1f2937">✘ le protocole transporté (ping, HTTP…) et les données</text>
+  <line x1="600" y1="370" x2="600" y2="236" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6,5" marker-end="url(#fl)"/>
+</svg>

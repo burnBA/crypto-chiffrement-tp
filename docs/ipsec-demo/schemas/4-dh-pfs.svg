@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs><marker id="d" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+  <rect width="1200" height="600" fill="#ffffff"/>
+  <text x="600" y="40" font-size="26" font-weight="bold" text-anchor="middle" fill="#1f2937">Diffie-Hellman et PFS</text>
+
+  <!-- DH -->
+  <text x="60" y="85" font-size="19" font-weight="bold" fill="#1e3a8a">1. Diffie-Hellman : un secret commun sans jamais l'envoyer</text>
+  <rect x="60" y="105" width="300" height="130" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="210" y="133" font-size="16" font-weight="bold" text-anchor="middle" fill="#92400e">srv-app</text>
+  <text x="210" y="160" font-size="14" text-anchor="middle" fill="#1f2937">secret a (gardé)</text>
+  <text x="210" y="184" font-size="14" text-anchor="middle" fill="#1f2937">publie A = a·G</text>
+  <text x="210" y="216" font-size="14" font-weight="bold" text-anchor="middle" fill="#14532d">calcule a·B</text>
+  <rect x="840" y="105" width="300" height="130" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="990" y="133" font-size="16" font-weight="bold" text-anchor="middle" fill="#92400e">rtr-lab</text>
+  <text x="990" y="160" font-size="14" text-anchor="middle" fill="#1f2937">secret b (gardé)</text>
+  <text x="990" y="184" font-size="14" text-anchor="middle" fill="#1f2937">publie B = b·G</text>
+  <text x="990" y="216" font-size="14" font-weight="bold" text-anchor="middle" fill="#14532d">calcule b·A</text>
+  <line x1="360" y1="150" x2="840" y2="150" stroke="#374151" stroke-width="2" marker-end="url(#d)"/>
+  <text x="600" y="142" font-size="14" text-anchor="middle" fill="#1f2937">A (en clair)</text>
+  <line x1="840" y1="190" x2="360" y2="190" stroke="#374151" stroke-width="2" marker-end="url(#d)"/>
+  <text x="600" y="182" font-size="14" text-anchor="middle" fill="#1f2937">B (en clair)</text>
+  <text x="600" y="225" font-size="15" font-weight="bold" text-anchor="middle" fill="#14532d">a·B = b·A = même secret</text>
+  <text x="600" y="262" font-size="14" text-anchor="middle" fill="#4b5563">L'espion voit A et B mais ne peut pas retrouver a ni b (problème du logarithme discret sur courbe ECP-384).</text>
+
+  <!-- PFS -->
+  <text x="60" y="315" font-size="19" font-weight="bold" fill="#1e3a8a">2. PFS : un nouveau Diffie-Hellman à chaque renouvellement</text>
+  <line x1="60" y1="420" x2="1140" y2="420" stroke="#374151" stroke-width="2" marker-end="url(#d)"/>
+  <text x="1140" y="445" font-size="13" text-anchor="end" fill="#4b5563">temps</text>
+  <rect x="80" y="340" width="300" height="60" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <text x="230" y="366" font-size="15" font-weight="bold" text-anchor="middle" fill="#14532d">SA ESP n°1</text>
+  <text x="230" y="388" font-size="13" text-anchor="middle" fill="#1f2937">clés issues du DH d'IKE</text>
+  <rect x="440" y="340" width="300" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="3"/>
+  <text x="590" y="366" font-size="15" font-weight="bold" text-anchor="middle" fill="#7f1d1d">SA ESP n°2 : clé volée !</text>
+  <text x="590" y="388" font-size="13" text-anchor="middle" fill="#1f2937">DH ECP-384 neuf</text>
+  <rect x="800" y="340" width="300" height="60" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <text x="950" y="366" font-size="15" font-weight="bold" text-anchor="middle" fill="#14532d">SA ESP n°3</text>
+  <text x="950" y="388" font-size="13" text-anchor="middle" fill="#1f2937">DH ECP-384 neuf</text>
+  <text x="410" y="440" font-size="13" text-anchor="middle" fill="#4b5563">rekey (≈ 1 h)</text>
+  <text x="770" y="440" font-size="13" text-anchor="middle" fill="#4b5563">rekey (≈ 1 h)</text>
+
+  <rect x="60" y="470" width="1080" height="105" rx="10" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="80" y="500" font-size="16" fill="#1f2937">Avec PFS, voler les clés de la SA n°2 ne permet de déchiffrer <tspan font-weight="bold">que la période n°2</tspan> :</text>
+  <text x="80" y="526" font-size="16" fill="#1f2937">ni le passé (SA n°1), ni le futur (SA n°3), car chaque SA vient d'un Diffie-Hellman indépendant.</text>
+  <text x="80" y="556" font-size="16" fill="#1f2937">Dans swanctl, ça se voit : la SA renouvelée affiche <tspan font-weight="bold">ESP:AES_GCM_16-256/ECP_384</tspan>.</text>
+</svg>

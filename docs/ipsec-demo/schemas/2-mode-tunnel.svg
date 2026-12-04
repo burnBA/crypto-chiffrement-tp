@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs><marker id="fl" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <text x="600" y="40" font-size="26" font-weight="bold" text-anchor="middle" fill="#1f2937">Mode tunnel : on chiffre le paquet entier, puis on l'emballe</text>
+
+  <text x="60" y="100" font-size="18" font-weight="bold" fill="#1e3a8a">1. Paquet d'origine (site B → site A)</text>
+  <rect x="260" y="115" width="260" height="60" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="390" y="142" font-size="15" text-anchor="middle" fill="#1f2937">IP interne</text>
+  <text x="390" y="162" font-size="13" text-anchor="middle" fill="#1f2937">10.50.2.1 → 10.50.1.1</text>
+  <rect x="520" y="115" width="140" height="60" fill="#e0e7ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="590" y="150" font-size="15" text-anchor="middle" fill="#1f2937">ICMP</text>
+  <rect x="660" y="115" width="280" height="60" fill="#e0e7ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="800" y="150" font-size="15" text-anchor="middle" fill="#1f2937">données « IPSEC-APRES-2026 »</text>
+
+  <line x1="600" y1="185" x2="600" y2="245" stroke="#374151" stroke-width="3" marker-end="url(#fl)"/>
+  <text x="620" y="222" font-size="15" fill="#4b5563">la passerelle chiffre avec la clé de la SA (AES-GCM)</text>
+
+  <text x="60" y="280" font-size="18" font-weight="bold" fill="#14532d">2. Paquet sur le réseau</text>
+  <rect x="60" y="295" width="210" height="70" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="165" y="324" font-size="15" text-anchor="middle" fill="#1f2937">nouvel en-tête IP</text>
+  <text x="165" y="346" font-size="13" text-anchor="middle" fill="#1f2937">10.10.10.10 → 10.10.10.1</text>
+  <rect x="270" y="295" width="190" height="70" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+  <text x="365" y="324" font-size="15" text-anchor="middle" fill="#1f2937">en-tête ESP</text>
+  <text x="365" y="346" font-size="13" text-anchor="middle" fill="#1f2937">SPI + n° de séquence</text>
+  <rect x="460" y="295" width="90" height="70" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+  <text x="505" y="336" font-size="14" text-anchor="middle" fill="#1f2937">IV</text>
+  <rect x="550" y="295" width="440" height="70" fill="#166534" stroke="#14532d" stroke-width="2"/>
+  <text x="770" y="324" font-size="15" text-anchor="middle" fill="#ffffff">░░ paquet d'origine CHIFFRÉ ░░</text>
+  <text x="770" y="346" font-size="13" text-anchor="middle" fill="#dcfce7">IP interne + ICMP + données + bourrage</text>
+  <rect x="990" y="295" width="150" height="70" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+  <text x="1065" y="324" font-size="15" text-anchor="middle" fill="#1f2937">ICV</text>
+  <text x="1065" y="346" font-size="13" text-anchor="middle" fill="#1f2937">sceau d'intégrité</text>
+
+  <rect x="60" y="400" width="1080" height="95" rx="10" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="80" y="430" font-size="16" fill="#1f2937"><tspan font-weight="bold">En clair :</tspan> les passerelles, le SPI (quelle SA utiliser), le numéro de séquence (anti-rejeu).</text>
+  <text x="80" y="458" font-size="16" fill="#1f2937"><tspan font-weight="bold">Chiffré :</tspan> tout le paquet d'origine, adresses internes comprises.</text>
+  <text x="80" y="486" font-size="16" fill="#1f2937"><tspan font-weight="bold">ICV :</tspan> si un seul bit est modifié en route, le paquet est rejeté.</text>
+</svg>

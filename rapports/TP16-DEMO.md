@@ -29,16 +29,20 @@ Lab Crypto & Chiffrement, décembre 2026
 
 ## IPsec, c'est quoi ?
 
-- Une suite de protocoles qui protège **la couche réseau (IP)**
-- Tout ce qui passe dans le tunnel est protégé : ping, HTTP, SMB, DNS… **quelle que soit l'appli**
-- Usage typique : relier **deux sites** (VPN site à site) ou un poste nomade au SI
+![Deux sites reliés par un tunnel IPsec entre rtr-lab et srv-app ; un espion ne voit que les passerelles](../captures/TP16-durci/schemas/1-vue-ensemble.png)
+
+Une suite de protocoles qui protège **la couche réseau (IP)** : tout le trafic entre deux sites, quelle que soit l'appli.
+
+----
+
+## IPsec ou TLS ?
 
 | | TLS | IPsec |
 |---|---|---|
 | Couche | transport / appli | réseau |
 | Protège | une connexion | tout un réseau |
 | Configuré par | l'appli | le système / le routeur |
-
+| Exemple | HTTPS | VPN site à site |
 ---
 
 ## Les trois briques
@@ -55,18 +59,7 @@ Lab Crypto & Chiffrement, décembre 2026
 
 ## Mode tunnel
 
-Le paquet d'origine **entier** est chiffré puis encapsulé dans un nouveau paquet IP.
-
-```
-Paquet d'origine :           [ IP 10.50.2.1 → 10.50.1.1 | ICMP | données ]
-
-Sur le réseau (mode tunnel) :
-[ IP 10.10.10.10 → 10.10.10.1 | ESP SPI, n° seq | ░░░ chiffré ░░░ | ICV ]
-                                                 └ paquet d'origine ┘
-```
-
-Un observateur voit **les deux passerelles**, pas les adresses internes ni le protocole transporté.
-
+![Le paquet d'origine est chiffré en entier puis encapsulé derrière un nouvel en-tête IP et un en-tête ESP](../captures/TP16-durci/schemas/2-mode-tunnel.png)
 ---
 
 ## SA, SPI, SAD
@@ -88,15 +81,7 @@ src 10.10.10.10 dst 10.10.10.1
 
 ## IKEv2 en quatre échanges
 
-| Échange | Contenu | Visible ? |
-|---|---|---|
-| **IKE_SA_INIT** | propositions d'algorithmes, clé publique DH, nonces | **en clair** |
-| **IKE_AUTH** | identités, preuve PSK ou certificat, 1re SA ESP | chiffré |
-| **CREATE_CHILD_SA** | renouvellement d'une SA (nouveau DH si PFS) | chiffré |
-| **INFORMATIONAL** | suppression de SA, erreurs, DPD | chiffré |
-
-Si aucune proposition ne convient : **NO_PROPOSAL_CHOSEN**, pas de tunnel.
-
+![IKE_SA_INIT en clair, IKE_AUTH chiffré, puis CREATE_CHILD_SA et INFORMATIONAL](../captures/TP16-durci/schemas/3-ikev2-echanges.png)
 ---
 
 ## Une suite cryptographique
@@ -116,26 +101,15 @@ GCM est un chiffrement **AEAD** : chiffre et authentifie en une seule passe.
 
 ## Diffie-Hellman et PFS
 
-- Diffie-Hellman : les deux passerelles se mettent d'accord sur un secret **sans jamais l'envoyer**
-- **PFS** (*Perfect Forward Secrecy*) : à chaque renouvellement de SA, **un nouveau DH**
-  → les nouvelles clés ne se déduisent pas des anciennes
-  → voler une clé ne déchiffre qu'**une** période (1 h ici), pas tout l'historique
-- Détail IKEv2 : la **première** SA ESP est dérivée du DH d'IKE ; la PFS s'applique aux **renouvellements** (CREATE_CHILD_SA)
-
+![Diffie-Hellman : secret commun sans l'envoyer ; PFS : un DH neuf par SA, une clé volée ne compromet qu'une période](../captures/TP16-durci/schemas/4-dh-pfs.png)
 ---
 
 ## Notre lab
 
-```
- site A 10.50.1.0/24                                       site B 10.50.2.0/24
- dum0 10.50.1.1 ── rtr-lab 10.10.10.1 ══ IPsec ══ srv-app 10.10.10.10 ── siteb 10.50.2.1
-                   VyOS (strongSwan 6)              Ubuntu (strongSwan 5.9, swanctl)
-```
-
+- Site A = interface `dum0` de **rtr-lab** (VyOS, strongSwan 6), site B = interface `siteb` de **srv-app** (Ubuntu, strongSwan 5.9)
 - Authentification par **clé pré-partagée** (PSK), identités = adresses IP
 - Captures prises **sur srv-app** (`tcpdump`), analysées dans Wireshark sur Kali
 - Pour le TP, on déchiffre ESP avec les clés lues dans `ip xfrm state` (**lab uniquement**)
-
 ---
 
 ## Avant : la config du TP16
@@ -193,7 +167,13 @@ Snapshots Proxmox pris avant : `avant-ipsec-durci` (VM 502 et 504).
 
 ---
 
-## Avant / après en un tableau
+## Avant / après en un coup d'œil
+
+![Avant : AES-CBC, SHA-256, MODP 2048 ; après : AES-GCM, SHA-384, ECP-384, ancienne suite refusée](../captures/TP16-durci/schemas/5-avant-apres.png)
+
+----
+
+## Avant / après : les suites exactes
 
 | | Avant | Après |
 |---|---|---|
