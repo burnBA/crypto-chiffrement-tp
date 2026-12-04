@@ -349,7 +349,7 @@ Le début de la ligne (l'« invite ») te dit sur quelle machine tu tapes. Regar
 | `tp@srv-app:~$` | **srv-app** (passerelle Ubuntu, site B) | `ssh srv-app` depuis le PC | `exit` |
 | `vyos@rtr-lab:~$` | **rtr-lab** (routeur VyOS, site A) | `ssh rtr-lab` depuis le PC | `exit` |
 
-Dans les blocs ci-dessous, **ne tape que ce qui est après l'invite** (pas le `PS C:\Users\bruno>` ni le `tp@srv-app:~$`).
+Dans la suite, chaque bloc gris contient **uniquement la commande à copier-coller** (une seule par bloc). La machine où la taper est indiquée juste au-dessus du bloc : 💻 PC, 🟦 srv-app ou 🟧 rtr-lab. Vérifie que l'invite de ta fenêtre correspond avant d'appuyer sur Entrée.
 
 ---
 
@@ -362,14 +362,18 @@ Dans les blocs ci-dessous, **ne tape que ce qui est après l'invite** (pas le `P
 **3. Agrandir le texte** pour le jury : Ctrl + molette de la souris vers le haut, puis fenêtre en plein écran (touche Windows + flèche haut).
 
 **4. Vérifier que le tunnel est monté**, en une commande tapée sur le PC :
+💻 **Sur le PC** (PowerShell, invite `PS C:\Users\bruno>`) :
+
 ```
-PS C:\Users\bruno> ssh srv-app "sudo swanctl --list-sas 2>/dev/null"
+ssh srv-app "sudo swanctl --list-sas 2>/dev/null"
 ```
 Tu dois voir une ligne `ESTABLISHED, IKEv2` et une ligne `AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384`.
 
-- **Rien ne s'affiche ?** Le tunnel est tombé. Relance-le (sur le PC) :
+- **Rien ne s'affiche ?** Le tunnel est tombé. Relance-le :
+  💻 **Sur le PC** (PowerShell, invite `PS C:\Users\bruno>`) :
+
   ```
-  PS C:\Users\bruno> ssh srv-app "sudo swanctl --initiate --child site-b-vers-site-a"
+  ssh srv-app "sudo swanctl --initiate --child site-b-vers-site-a"
   ```
   puis refais la vérification.
 - **`ssh` répond « Connection timed out » ?** Une VM n'est pas démarrée, ou jarvis (Proxmox) n'est pas joignable : vérifie dans l'interface Proxmox.
@@ -386,9 +390,10 @@ Tu dois voir une ligne `ESTABLISHED, IKEv2` et une ligne `AES_GCM_16-256/PRF_HMA
 
 ### Étape 0 : se connecter à srv-app
 
-Sur le PC, tape :
+💻 **Sur le PC** (PowerShell, invite `PS C:\Users\bruno>`) :
+
 ```
-PS C:\Users\bruno> ssh srv-app
+ssh srv-app
 ```
 L'invite devient `tp@srv-app:~$`. Tu es maintenant **sur la passerelle du site B**. Tu restes dessus jusqu'à l'étape 6.
 
@@ -396,8 +401,10 @@ L'invite devient `tp@srv-app:~$`. Tu es maintenant **sur la passerelle du site B
 
 ### Étape 1 : montrer la config
 
+🟦 **Sur srv-app** (invite `tp@srv-app:~$`) :
+
 ```
-tp@srv-app:~$ grep -E "version|proposals" /etc/swanctl/conf.d/tp16-lab.conf
+grep -E "version|proposals" /etc/swanctl/conf.d/tp16-lab.conf
 ```
 
 Tu vois :
@@ -416,8 +423,10 @@ Tu vois :
 
 ### Étape 2 : montrer que le tunnel est monté
 
+🟦 **Sur srv-app** (invite `tp@srv-app:~$`) :
+
 ```
-tp@srv-app:~$ sudo swanctl --list-sas 2>/dev/null
+sudo swanctl --list-sas 2>/dev/null
 ```
 
 **Ce que tu dis, en montrant chaque ligne :**
@@ -431,9 +440,14 @@ tp@srv-app:~$ sudo swanctl --list-sas 2>/dev/null
 
 ### Étape 3 : faire passer du trafic dans le tunnel
 
+🟦 **Sur srv-app** (invite `tp@srv-app:~$`) :
+
 ```
-tp@srv-app:~$ ping -c 3 -I 10.50.2.1 10.50.1.1
-tp@srv-app:~$ sudo swanctl --list-sas 2>/dev/null | grep -E "in  |out "
+ping -c 3 -I 10.50.2.1 10.50.1.1
+```
+
+```
+sudo swanctl --list-sas 2>/dev/null | grep -E "in  |out "
 ```
 (Deux commandes : tape la première, Entrée, attends la fin du ping, puis la seconde.)
 
@@ -444,9 +458,14 @@ tp@srv-app:~$ sudo swanctl --list-sas 2>/dev/null | grep -E "in  |out "
 
 ### Étape 4 : montrer la PFS en direct
 
+🟦 **Sur srv-app** (invite `tp@srv-app:~$`) :
+
 ```
-tp@srv-app:~$ sudo swanctl --rekey --child site-b-vers-site-a 2>/dev/null
-tp@srv-app:~$ sudo swanctl --list-sas 2>/dev/null
+sudo swanctl --rekey --child site-b-vers-site-a 2>/dev/null
+```
+
+```
+sudo swanctl --list-sas 2>/dev/null
 ```
 
 La première commande répond `rekey completed successfully`.
@@ -458,8 +477,10 @@ La première commande répond `rekey completed successfully`.
 
 ### Étape 5 : essayer de forcer IKEv1
 
+🟦 **Sur srv-app** (invite `tp@srv-app:~$`) :
+
 ```
-tp@srv-app:~$ sudo ipsec-demo ikev1
+sudo ipsec-demo ikev1
 ```
 
 Tu vois :
@@ -477,8 +498,10 @@ Tu vois :
 
 ### Étape 6 : essayer de revenir à l'ancienne suite
 
+🟦 **Sur srv-app** (invite `tp@srv-app:~$`) :
+
 ```
-tp@srv-app:~$ sudo ipsec-demo ancienne
+sudo ipsec-demo ancienne
 ```
 
 **Ce que tu dis :**
@@ -487,16 +510,25 @@ tp@srv-app:~$ sudo ipsec-demo ancienne
 - « Donc un attaquant ou un équipement mal configuré **ne peut pas faire redescendre** le tunnel vers des algorithmes plus faibles. C'est la vraie preuve du durcissement. »
 
 Puis tu quittes srv-app :
+🟦 **Sur srv-app** (invite `tp@srv-app:~$`) :
+
 ```
-tp@srv-app:~$ exit
+exit
 ```
 L'invite redevient `PS C:\Users\bruno>`.
 
 ### Étape 7 (si tu as le temps) : l'autre bout du tunnel, sur le routeur VyOS
 
+💻 **Sur le PC** (PowerShell, invite `PS C:\Users\bruno>`) :
+
 ```
-PS C:\Users\bruno> ssh rtr-lab
-vyos@rtr-lab:~$ show vpn ipsec sa
+ssh rtr-lab
+```
+
+🟧 **Sur rtr-lab** (invite `vyos@rtr-lab:~$`) :
+
+```
+show vpn ipsec sa
 ```
 
 **Ce que tu dis :**
@@ -505,8 +537,10 @@ vyos@rtr-lab:~$ show vpn ipsec sa
 - Si tu vois une ligne `down` et une ligne `up` : « La ligne `down` est l'ancienne SA, en cours de suppression après le renouvellement de l'étape 4. »
 
 Puis :
+🟧 **Sur rtr-lab** (invite `vyos@rtr-lab:~$`) :
+
 ```
-vyos@rtr-lab:~$ exit
+exit
 ```
 
 ### Conclusion (une phrase)
@@ -539,9 +573,14 @@ vyos@rtr-lab:~$ exit
 
 Si tu préfères tout lancer d'un coup (pour répéter, par exemple), le script `demo-ipsec.ps1` est dans le dossier du dépôt sur ton PC, `C:\Users\bruno\crypto-chiffrement-tp\scripts\`. Il n'existe que sur la branche `claude/project-thread-o7mdxq` tant qu'elle n'est pas fusionnée dans `main`.
 
+💻 **Sur le PC** (PowerShell, invite `PS C:\Users\bruno>`) :
+
 ```
-PS C:\Users\bruno> cd C:\Users\bruno\crypto-chiffrement-tp
-PS C:\Users\bruno\crypto-chiffrement-tp> .\scripts\demo-ipsec.ps1
+cd C:\Users\bruno\crypto-chiffrement-tp
+```
+
+```
+.\scripts\demo-ipsec.ps1
 ```
 
 Ce script repasse d'abord le tunnel en profil « avant », puis le durcit à nouveau. Il fait une pause entre chaque étape : appuie sur Entrée pour passer à la suivante.
