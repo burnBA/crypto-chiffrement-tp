@@ -1,4 +1,158 @@
-# Démo live IPsec : l'antisèche pas à pas
+# Présentation + démo live IPsec : l'antisèche complète
+
+Deux parties : **1. ce que tu dis pendant les slides HackMD** (environ 10 minutes), puis **2. la démo live** (environ 5 minutes).
+
+Slides en mode présentation : **https://hackmd.io/p/DSyKskO7TgiLMFLk8RjhBw** (ouvre-le dans ton navigateur, connecté à ton compte HackMD, car la note est privée), puis touche **F** pour le plein écran. **Flèche droite** = diapo suivante ; quand une flèche **vers le bas** apparaît en bas à droite, il y a une sous-diapo : **flèche bas** pour la voir.
+
+---
+
+# Partie 1 : ce que tu dis, diapo par diapo
+
+Le texte entre guillemets est à dire (tu peux le reformuler avec tes mots). Les *notes en italique* sont pour toi.
+
+### Diapo 1 : titre « IPsec / IKEv2 »
+
+> « Bonjour. Je vais vous présenter IPsec, le protocole qui sert à monter des VPN entre deux sites. D'abord je vous explique comment il fonctionne, ensuite je vous montre comment j'ai durci le tunnel IPsec de notre lab, avec des captures avant et après, et je termine par une démo en direct. »
+
+### Diapo 2 : « Au programme »
+
+> « Le plan : à quoi sert IPsec, ses briques de base, comment deux passerelles négocient le tunnel avec IKEv2, le rôle de Diffie-Hellman et de la PFS. Puis notre tunnel avant, le durcissement, les preuves en captures, et la démo. »
+
+### Diapo 3 : « IPsec, c'est quoi ? » (schéma des deux sites)
+
+> « Le principe : on a deux réseaux, le site A et le site B, qui veulent communiquer à travers un réseau qui n'est pas sûr, typiquement Internet. Chaque site a une passerelle : chez nous rtr-lab, un routeur VyOS, et srv-app, un serveur Ubuntu avec strongSwan. Entre les deux, on monte un tunnel IPsec. »
+>
+> *(montre l'encadré rouge)* « Un espion sur le réseau voit seulement les deux passerelles et des paquets ESP. Il ne voit ni les adresses des postes internes, ni s'il s'agit d'un ping, d'une page web ou d'un fichier, ni bien sûr les données. »
+>
+> « Et l'intérêt, c'est que ça protège **tout** le trafic IP entre les deux sites, quelle que soit l'application. »
+
+*Flèche bas* → **Sous-diapo « IPsec ou TLS ? »**
+
+> « On peut comparer avec TLS, le S de HTTPS. TLS protège **une connexion** d'une application. IPsec travaille plus bas, au niveau réseau, et protège **tout un réseau**, sans que les applications aient besoin de le savoir. »
+
+### Diapo 4 : « Les trois briques »
+
+> « IPsec repose sur deux protocoles. **IKE**, sur UDP 500 et 4500, c'est la négociation : les deux passerelles se mettent d'accord sur les algorithmes, s'authentifient, et fabriquent les clés. **ESP**, protocole IP numéro 50, c'est ce qui transporte les données chiffrées. »
+>
+> « Il existe aussi AH, qui ne fait que de l'intégrité sans chiffrer : on ne l'utilise quasiment plus. »
+>
+> « Pour retenir : IKE, c'est le **plan de contrôle**, ESP le **plan de données**. »
+
+### Diapo 5 : « Mode tunnel » (schéma du paquet)
+
+> « En haut, le paquet d'origine, envoyé par un poste du site B vers le site A : son en-tête IP avec les adresses internes, puis le ping, puis les données. »
+>
+> « La passerelle chiffre ce paquet **en entier**, adresses comprises, avec AES-GCM. Puis elle l'emballe : un nouvel en-tête IP avec les adresses des passerelles, un en-tête ESP, et à la fin l'**ICV**, un sceau d'intégrité. »
+>
+> « En clair, il reste seulement le **SPI**, qui dit au destinataire quelle clé utiliser, et un **numéro de séquence** contre le rejeu. Si un seul bit est modifié en route, l'ICV ne correspond plus et le paquet est rejeté. »
+
+### Diapo 6 : « SA, SPI, SAD »
+
+> « Une **SA**, Security Association, c'est un contrat entre les deux passerelles : quels algorithmes, quelles clés, pour combien de temps. Une SA ne marche que **dans un sens**, donc un tunnel, c'est une SA pour IKE plus **deux SA ESP**, une par sens. »
+>
+> « Le SPI, c'est le numéro de la SA, écrit en clair dans chaque paquet. Sous Linux, les SA sont stockées dans le noyau : la commande `ip xfrm state` les affiche, clés comprises. C'est grâce à ça qu'on a pu déchiffrer le trafic dans Wireshark pour le TP. »
+
+### Diapo 7 : « IKEv2 en quatre échanges » (schéma en flèches)
+
+> « Voici comment le tunnel se monte, en quatre messages seulement. »
+>
+> *(partie rouge)* « Premier échange, **IKE_SA_INIT**, **en clair** : srv-app propose ses algorithmes, rtr-lab choisit, et chacun envoie sa clé publique Diffie-Hellman. À partir de là, les deux calculent un secret commun. »
+>
+> *(partie verte)* « Deuxième échange, **IKE_AUTH**, déjà **chiffré** grâce à ce secret : chacun prouve son identité, ici avec une clé pré-partagée, et on crée la première SA ESP. »
+>
+> *(partie bleue)* « Ensuite, CREATE_CHILD_SA sert à renouveler les clés, et INFORMATIONAL à supprimer une SA ou signaler une erreur. »
+>
+> *(ligne du bas)* « Point important pour la suite : si aucune proposition ne convient, la réponse est **NO_PROPOSAL_CHOSEN** et il n'y a pas de tunnel. »
+
+### Diapo 8 : « Une suite cryptographique » (tableau)
+
+> « Une proposition IKE combine quatre choses : un algorithme de **chiffrement**, un d'**intégrité**, une fonction pour **dériver les clés**, la PRF, et un groupe **Diffie-Hellman**. »
+>
+> « Dans la colonne Après : AES-GCM fait à la fois le chiffrement **et** l'intégrité, c'est ce qu'on appelle de l'**AEAD**. Donc plus besoin d'HMAC à part. »
+
+### Diapo 9 : « Diffie-Hellman et PFS » (schéma)
+
+> *(partie 1)* « Diffie-Hellman permet à deux machines d'obtenir **le même secret sans jamais l'envoyer**. Chacune garde un nombre secret et publie une valeur calculée à partir de lui. En combinant son secret avec la valeur de l'autre, chacune tombe sur le même résultat. L'espion voit passer les deux valeurs publiques, mais ne peut pas retrouver les secrets : c'est un problème mathématique trop difficile, ici sur une courbe elliptique de 384 bits. »
+>
+> *(partie 2)* « La **PFS**, Perfect Forward Secrecy : à chaque renouvellement des clés, environ toutes les heures, on refait un Diffie-Hellman **neuf**. Résultat : si quelqu'un vole les clés de la période 2, il ne déchiffre que la période 2. Ni le passé, ni le futur. »
+
+### Diapo 10 : « Notre lab »
+
+> « Concrètement, dans notre lab : le site A est une interface virtuelle sur le routeur VyOS, le site B une interface virtuelle sur srv-app. L'authentification se fait par clé pré-partagée. J'ai capturé le trafic sur srv-app avec tcpdump, puis je l'ai analysé dans Wireshark. »
+
+### Diapo 11 : « Avant : la config du TP16 »
+
+> « Voici la configuration de départ, celle du TP16, des deux côtés : IKEv2, AES-256 en mode CBC, SHA-256, et Diffie-Hellman groupe 14, c'est-à-dire MODP 2048 bits. Ça fonctionne et ce n'est pas faux, mais on peut faire mieux. »
+
+### Diapo 12 : « Pourquoi durcir ? »
+
+> « Pourquoi changer ? IKEv1, l'ancienne version du protocole, date de 1998 et est officiellement dépréciée depuis 2023. Il faut s'assurer qu'elle est refusée. »
+>
+> « MODP 2048, c'est environ **112 bits** de sécurité. ECP-384, une courbe elliptique, c'est environ **192 bits**, avec des clés presque trois fois plus petites. »
+>
+> « AES-GCM chiffre et authentifie en une seule passe, et c'est accéléré par le processeur. Et SHA-384 est cohérent avec le niveau d'ECP-384. »
+
+### Diapo 13 : « Après : la config durcie »
+
+> « La nouvelle configuration : IKEv2 seul, AES-256-GCM, SHA-384, et groupe 20, ECP-384, pour IKE **et** pour la PFS de l'ESP. Je l'ai appliquée des deux côtés, sur strongSwan et sur VyOS, parce que les deux passerelles doivent proposer exactement la même chose. »
+>
+> « Avant de toucher à quoi que ce soit, j'ai pris un **snapshot Proxmox** des deux VM, pour pouvoir revenir en arrière. »
+
+### Diapo 14 : « Avant / après en un coup d'œil » (schéma deux colonnes)
+
+> « Le résumé : à gauche avant, à droite après. On gagne en sécurité, de 112 à 192 bits, et en plus c'est **plus léger** : le premier message IKE passe de 506 à 338 octets, et chaque paquet ESP de 170 à 154 octets. »
+>
+> « Et surtout, dernière ligne : l'ancienne suite est maintenant **refusée**. »
+
+*Flèche bas* → **Sous-diapo « les suites exactes »** : *seulement si on te pose une question de détail ; sinon passe.*
+
+### Diapo 15 : « Capture : IKE_SA_INIT avant »
+
+> « Voici le premier message IKE, en clair, capturé dans Wireshark avant le durcissement. On lit les quatre transformations proposées : AES-CBC, HMAC-SHA-256 pour l'intégrité, SHA-256 pour la PRF, et en bas le groupe MODP 2048. »
+
+### Diapo 16 : « Capture : IKE_SA_INIT après »
+
+> « Le même message après : plus que **trois** transformations. AES-GCM, qui inclut l'intégrité, PRF SHA-384, et le groupe 20, ECP 384 bits. »
+
+### Diapo 17 : « Capture : ESP déchiffré avant »
+
+> « Ici un paquet ESP, que j'ai déchiffré dans Wireshark avec les clés lues sur la passerelle. En haut, ce que tout le monde voit : SPI, numéro de séquence, données chiffrées. Une fois déchiffré, on retrouve le paquet IP interne, 10.50.2.1 vers 10.50.1.1, et le ping. En mode CBC, l'IV fait 16 octets et l'intégrité vient de HMAC-SHA-256. »
+
+*Flèche bas* → **Sous-diapo « ESP déchiffré après »**
+
+> « Après le durcissement : l'IV ne fait plus que 8 octets, l'ICV vient d'AES-GCM, et il n'y a presque plus de bourrage. Dans les données du ping, on retrouve le motif que j'avais mis exprès : IPSEC-APRES-2026, écrit en hexadécimal. »
+
+### Diapo 18 : « Preuve 1 : IKEv1 refusé »
+
+> « Première preuve : depuis srv-app, j'ai tenté une connexion en **IKEv1**, avec la **bonne** clé pré-partagée. rtr-lab répond NO-PROPOSAL-CHOSEN : il refuse IKEv1, même avec le bon secret. »
+>
+> *Si on te demande : la config du TP16 était déjà en IKEv2 seul, donc IKEv1 était aussi refusé avant. Le durcissement le rend explicite des deux côtés.*
+
+### Diapo 19 : « Preuve 2 : l'ancienne suite est refusée »
+
+> « Deuxième preuve, la plus importante : une tentative en IKEv2, mais avec l'**ancienne** suite, CBC et MODP 2048. Refus immédiat, dès le premier message. Ça veut dire qu'on ne peut pas forcer le tunnel à redescendre vers des algorithmes plus faibles. »
+
+### Diapo 20 : « Preuve 3 : la PFS au renouvellement »
+
+> « Troisième preuve : j'ai forcé le renouvellement des clés. L'ancienne SA est supprimée, la nouvelle a de **nouveaux SPI**, et elle affiche `/ECP_384` : un nouveau Diffie-Hellman a bien eu lieu. C'est la PFS en action. »
+
+### Diapo 21 : « Limites et pistes »
+
+> « Il reste des limites. La clé pré-partagée est le maillon faible : l'étape suivante serait des certificats, avec la PKI qu'on a montée au TP27. Côté post-quantique, strongSwan 6 et VyOS proposent déjà ML-KEM en complément du Diffie-Hellman. Et WireGuard, qu'on a vu au TP17, fait la même chose avec une config bien plus simple, mais sans possibilité de choisir les algorithmes. »
+
+### Diapo 22 : « Démo live »
+
+> « Maintenant je vous montre tout ça en direct, sur les vraies machines. »
+
+*→ Passe à PowerShell et suis la **Partie 2** ci-dessous.*
+
+### Diapo 23 : « À retenir » (à afficher après la démo)
+
+> « Pour conclure : IPsec protège tout le trafic IP entre deux réseaux. IKE négocie et fabrique les clés, ESP protège les données. Une configuration sûre aujourd'hui, c'est IKEv2 seul, AES-GCM, un Diffie-Hellman elliptique et la PFS. Et comme les deux côtés doivent proposer la même suite, une passerelle bien configurée refuse tout retour en arrière. Merci, avez-vous des questions ? »
+
+---
+
+# Partie 2 : la démo live
 
 Durée : environ 5 minutes. Tu n'as besoin que d'**une fenêtre PowerShell** sur ton PC.
 Aucun mot de passe ne sera demandé : les connexions SSH passent par ta clé, et `sudo` ne demande rien sur srv-app.
